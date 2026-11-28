@@ -7,6 +7,7 @@ SET QUOTED_IDENTIFIER ON;
 GO
 
 -- Drop tables in reverse dependency order
+DROP TABLE IF EXISTS RoomAppointments;
 DROP TABLE IF EXISTS Transactions;
 DROP TABLE IF EXISTS Invoices;
 DROP TABLE IF EXISTS MaintenanceTickets;
@@ -130,6 +131,21 @@ CREATE TABLE MaintenanceTickets (
     CONSTRAINT FK_MaintenanceTickets_Users FOREIGN KEY (user_id) REFERENCES Users(user_id),
     CONSTRAINT CHK_Tickets_Priority CHECK (priority IN ('LOW', 'MEDIUM', 'HIGH')),
     CONSTRAINT CHK_Tickets_Status CHECK (status IN ('OPEN', 'IN_PROGRESS', 'RESOLVED', 'CANCELLED'))
+);
+
+-- 9. RoomAppointments (Lịch hẹn xem & giữ phòng từ khách)
+CREATE TABLE RoomAppointments (
+    appointment_id INT IDENTITY(1,1) PRIMARY KEY,
+    room_id INT NOT NULL,
+    guest_name NVARCHAR(100) NOT NULL,
+    guest_phone VARCHAR(20) NOT NULL,
+    visit_date DATE NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'PENDING',
+    contract_id INT NULL,
+    created_date DATETIME NOT NULL DEFAULT GETDATE(),
+    CONSTRAINT FK_RoomAppointments_Rooms FOREIGN KEY (room_id) REFERENCES Rooms(room_id) ON DELETE CASCADE,
+    CONSTRAINT FK_RoomAppointments_Contracts FOREIGN KEY (contract_id) REFERENCES Contracts(contract_id),
+    CONSTRAINT CHK_Appointments_Status CHECK (status IN ('PENDING', 'WAITING', 'CONFIRMED', 'SIGNED', 'COMPLETED', 'UNSUCCESSFUL', 'CANCELLED'))
 );
 GO
 
@@ -284,4 +300,13 @@ INSERT INTO MaintenanceTickets (room_id, user_id, title, description, priority, 
 (4,  7,  N'Wifi trong phòng sóng yếu',         N'Bộ phát Wifi hành lang tầng 1 chập chờn vào buổi tối.',                        'LOW',    'RESOLVED',    '2026-11-10 20:30:00'),
 (8,  9,  N'Ống thoát nước máy giặt bị rỉ',     N'Khớp nối ống xả nước máy giặt ngoài ban công bị tuột nhẹ.',                    'MEDIUM', 'OPEN',        '2026-11-25 17:45:00'),
 (13, 12, N'Thay bóng đèn LED bàn bếp',         N'Đèn LED dưới tủ bếp bị cháy 1 bóng, nhờ kỹ thuật thay giúp.',                  'LOW',    'RESOLVED',    '2026-11-12 11:00:00');
+
+-- 9. Lịch hẹn xem phòng mẫu (RoomAppointments: đủ cả 3 trạng thái Đang chờ gặp, Đã ký hợp đồng, Không chốt hợp đồng)
+INSERT INTO RoomAppointments (room_id, guest_name, guest_phone, visit_date, status, contract_id, created_date) VALUES
+(1,  N'Trịnh Quốc Bảo',  '0938112233', '2026-11-29', 'PENDING',      NULL, '2026-11-28 09:00:00'),
+(12, N'Phan Thanh Tâm',  '0945667788', '2026-11-30', 'PENDING',      NULL, '2026-11-28 10:15:00'),
+(2,  N'Nguyễn Văn An',   '0912345678', '2025-12-28', 'SIGNED',       1,    '2025-12-26 14:30:00'),
+(13, N'Lý Thanh Thảo',   '0919778899', '2026-05-29', 'SIGNED',       11,   '2026-05-27 16:00:00'),
+(14, N'Phan Thanh Tùng', '0971223344', '2026-11-20', 'UNSUCCESSFUL', NULL, '2026-11-18 11:20:00'),
+(1,  N'Đinh Thu Hà',     '0982334455', '2026-11-23', 'UNSUCCESSFUL', NULL, '2026-11-21 15:45:00');
 GO

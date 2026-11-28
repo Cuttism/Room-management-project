@@ -42,7 +42,7 @@ if errorlevel 1 (
 )
 
 echo [2/3] Dang dong bo webapp vao Tomcat...
-powershell -NoProfile -Command "$dest = 'tomcat\apache-tomcat-10.1.36\webapps\Project-room-management'; New-Item -ItemType Directory -Force -Path $dest | Out-Null; Copy-Item -Path 'src\main\webapp\*' -Destination $dest -Recurse -Force"
+powershell -NoProfile -Command "$dest = 'tomcat\apache-tomcat-10.1.36\webapps\Project-room-management'; New-Item -ItemType Directory -Force -Path $dest | Out-Null; Copy-Item -Path 'src\main\webapp\*' -Destination $dest -Recurse -Force; (Get-Item \"$dest\WEB-INF\web.xml\").LastWriteTime = Get-Date"
 
 echo [3/3] Dang khoi dong Tomcat Server...
 call "tomcat\apache-tomcat-10.1.36\bin\startup.bat"

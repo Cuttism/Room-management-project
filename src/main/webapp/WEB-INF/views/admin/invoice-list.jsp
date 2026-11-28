@@ -7,14 +7,14 @@
 </jsp:include>
 <jsp:include page="/WEB-INF/views/shared/sidebar.jsp">
     <jsp:param name="activeMenu" value="invoices" />
-    <jsp:param name="pageTitle" value="Danh Sách Hóa Đơn Hàng Tháng" />
+    <jsp:param name="pageTitle" value="Danh Sách Hóa Đơn & Phiếu Thu Chi Tiết" />
 </jsp:include>
 
 <!-- Header & Actions -->
 <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-3 mb-4">
     <div>
         <h5 class="fw-bold mb-1 text-slate-800">Lịch Sử Hóa Đơn & Thu Phí</h5>
-        <span class="text-muted small">Theo dõi trạng thái thanh toán, đối soát tiền mặt hoặc trực tuyến (VNPay / MoMo)</span>
+        <span class="text-muted small">Xem phiếu báo tiền phòng chi tiết từng khoản điện, nước, dịch vụ và phê duyệt chuyển khoản VietQR</span>
     </div>
     <div class="d-flex gap-2">
         <a href="${pageContext.request.contextPath}/admin/billing" class="btn btn-primary d-flex align-items-center gap-2">
@@ -53,11 +53,15 @@
                     <th>Nước tiêu thụ</th>
                     <th>Tổng tiền</th>
                     <th>Trạng thái</th>
-                    <th class="text-end" style="width: 180px;">Cập nhật thu tiền</th>
+                    <th class="text-end" style="width: 250px;">Thao tác & Thu tiền</th>
                 </tr>
             </thead>
             <tbody>
                 <c:forEach items="${invoices}" var="inv">
+                    <c:set var="usedE" value="${inv.newElec - inv.oldElec}" />
+                    <c:set var="usedW" value="${inv.newWater - inv.oldWater}" />
+                    <c:set var="elecCost" value="${usedE * rates.electricityPerKwh}" />
+                    <c:set var="waterCost" value="${usedW * rates.waterPerM3}" />
                     <tr>
                         <td class="fw-semibold text-primary">#INV-${inv.invoiceId}</td>
                         <td>
@@ -65,18 +69,21 @@
                                 P.${inv.contract.room.roomNumber}
                             </strong>
                         </td>
-                        <td>${inv.contract.user.fullName}</td>
+                        <td>
+                            <div class="fw-medium text-slate-800"><c:out value="${inv.contract.user.fullName}" /></div>
+                            <small class="text-muted">${inv.contract.user.phone}</small>
+                        </td>
                         <td>
                             <span class="badge bg-secondary-subtle text-secondary px-2 py-1">
                                 T${inv.billingMonth}/${inv.billingYear}
                             </span>
                         </td>
                         <td>
-                            <div>${inv.newElec - inv.oldElec} kWh</div>
+                            <div>${usedE} kWh</div>
                             <small class="text-muted">(${inv.oldElec} &rarr; ${inv.newElec})</small>
                         </td>
                         <td>
-                            <div>${inv.newWater - inv.oldWater} m³</div>
+                            <div>${usedW} m³</div>
                             <small class="text-muted">(${inv.oldWater} &rarr; ${inv.newWater})</small>
                         </td>
                         <td class="fw-bold fs-6 text-slate-800">
@@ -102,29 +109,133 @@
                             </c:choose>
                         </td>
                         <td class="text-end">
-                            <form action="${pageContext.request.contextPath}/admin/invoices/status" method="post" class="d-inline">
-                                <input type="hidden" name="invoiceId" value="${inv.invoiceId}" />
-                                <c:choose>
-                                    <c:when test="${inv.paymentStatus == 'PAID'}">
-                                        <input type="hidden" name="status" value="UNPAID" />
-                                        <button type="submit" class="btn btn-sm btn-outline-secondary" title="Đánh dấu chưa thanh toán">
-                                            <i class="bi bi-arrow-counterclockwise me-1"></i>Hoàn tác
-                                        </button>
-                                    </c:when>
-                                    <c:when test="${inv.paymentStatus == 'PENDING'}">
-                                        <input type="hidden" name="status" value="PAID" />
-                                        <button type="submit" class="btn btn-sm btn-warning text-dark fw-bold" title="Xác nhận khách đã chuyển khoản">
-                                            <i class="bi bi-check-circle me-1"></i>Duyệt thanh toán
-                                        </button>
-                                    </c:when>
-                                    <c:otherwise>
-                                        <input type="hidden" name="status" value="PAID" />
-                                        <button type="submit" class="btn btn-sm btn-success fw-medium" title="Thu tiền mặt">
-                                            <i class="bi bi-check-lg me-1"></i>Thu tiền
-                                        </button>
-                                    </c:otherwise>
-                                </c:choose>
-                            </form>
+                            <div class="d-inline-flex gap-1 align-items-center">
+                                <button type="button" class="btn btn-sm btn-outline-primary"
+                                        data-bs-toggle="modal" data-bs-target="#receiptModal_${inv.invoiceId}"
+                                        title="Xem phiếu thu chi tiết">
+                                    <i class="bi bi-receipt me-1"></i>Chi tiết
+                                </button>
+
+                                <form action="${pageContext.request.contextPath}/admin/invoices/status" method="post" class="d-inline">
+                                    <input type="hidden" name="invoiceId" value="${inv.invoiceId}" />
+                                    <c:choose>
+                                        <c:when test="${inv.paymentStatus == 'PAID'}">
+                                            <input type="hidden" name="status" value="UNPAID" />
+                                            <button type="submit" class="btn btn-sm btn-outline-secondary" title="Đánh dấu chưa thanh toán">
+                                                <i class="bi bi-arrow-counterclockwise"></i>
+                                            </button>
+                                        </c:when>
+                                        <c:when test="${inv.paymentStatus == 'PENDING'}">
+                                            <input type="hidden" name="status" value="PAID" />
+                                            <button type="submit" class="btn btn-sm btn-warning text-dark fw-bold" title="Xác nhận khách đã chuyển khoản">
+                                                <i class="bi bi-check-circle me-1"></i>Duyệt
+                                            </button>
+                                        </c:when>
+                                        <c:otherwise>
+                                            <input type="hidden" name="status" value="PAID" />
+                                            <button type="submit" class="btn btn-sm btn-success fw-medium" title="Thu tiền mặt">
+                                                <i class="bi bi-check-lg me-1"></i>Thu tiền
+                                            </button>
+                                        </c:otherwise>
+                                    </c:choose>
+                                </form>
+                            </div>
+
+                            <!-- Itemized Invoice Receipt Modal -->
+                            <div class="modal fade text-start" id="receiptModal_${inv.invoiceId}" tabindex="-1" aria-hidden="true">
+                                <div class="modal-dialog modal-dialog-centered">
+                                    <div class="modal-content rounded-4 border-0 shadow">
+                                        <div class="modal-header border-bottom">
+                                            <div>
+                                                <h5 class="modal-title fw-bold text-slate-800">
+                                                    Phiếu Báo Tiền Phòng #INV-${inv.invoiceId}
+                                                </h5>
+                                                <small class="text-muted">Kỳ thu: Tháng ${inv.billingMonth}/${inv.billingYear} &mdash; Phòng P.${inv.contract.room.roomNumber}</small>
+                                            </div>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                        </div>
+                                        <div class="modal-body p-4" id="printArea_${inv.invoiceId}">
+                                            <div class="d-flex justify-content-between align-items-start bg-light p-3 rounded-3 border mb-3">
+                                                <div>
+                                                    <div class="small text-muted">Khách thuê:</div>
+                                                    <div class="fw-bold text-slate-800"><c:out value="${inv.contract.user.fullName}" /></div>
+                                                    <div class="small text-muted">${inv.contract.user.phone}</div>
+                                                </div>
+                                                <div class="text-end">
+                                                    <div class="small text-muted">Phòng thuê:</div>
+                                                    <div class="fw-bold text-primary fs-5">P.${inv.contract.room.roomNumber}</div>
+                                                    <div class="small text-muted">Hợp đồng #HD-${inv.contractId}</div>
+                                                </div>
+                                            </div>
+
+                                            <table class="table table-sm align-middle mb-3">
+                                                <thead class="table-light">
+                                                    <tr>
+                                                        <th>Khoản mục</th>
+                                                        <th>Chi tiết tính</th>
+                                                        <th class="text-end">Thành tiền</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr>
+                                                        <td class="fw-medium">1. Tiền thuê phòng</td>
+                                                        <td class="small text-muted">Giá cố định tháng</td>
+                                                        <td class="text-end fw-semibold">
+                                                            <fmt:formatNumber value="${inv.contract.room.basePrice}" pattern="#,###" /> đ
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="fw-medium">2. Tiền điện</td>
+                                                        <td class="small text-muted">
+                                                            ${inv.oldElec} &rarr; ${inv.newElec} (${usedE} kWh &times; <fmt:formatNumber value="${rates.electricityPerKwh}" pattern="#,###" />đ)
+                                                        </td>
+                                                        <td class="text-end fw-semibold">
+                                                            <fmt:formatNumber value="${elecCost}" pattern="#,###" /> đ
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="fw-medium">3. Tiền nước</td>
+                                                        <td class="small text-muted">
+                                                            ${inv.oldWater} &rarr; ${inv.newWater} (${usedW} m³ &times; <fmt:formatNumber value="${rates.waterPerM3}" pattern="#,###" />đ)
+                                                        </td>
+                                                        <td class="text-end fw-semibold">
+                                                            <fmt:formatNumber value="${waterCost}" pattern="#,###" /> đ
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="fw-medium">4. Internet / Wifi</td>
+                                                        <td class="small text-muted">Trọn gói tháng</td>
+                                                        <td class="text-end fw-semibold">
+                                                            <fmt:formatNumber value="${rates.internetFee}" pattern="#,###" /> đ
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="fw-medium">5. Vệ sinh & Rác</td>
+                                                        <td class="small text-muted">Phí cố định tháng</td>
+                                                        <td class="text-end fw-semibold">
+                                                            <fmt:formatNumber value="${rates.trashFee}" pattern="#,###" /> đ
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                                <tfoot class="border-top">
+                                                    <tr>
+                                                        <th colspan="2" class="pt-3 fs-6">Tổng cộng phải thu:</th>
+                                                        <th class="text-end pt-3 fs-5 text-primary">
+                                                            <fmt:formatNumber value="${inv.totalAmount}" pattern="#,###" /> đ
+                                                        </th>
+                                                    </tr>
+                                                </tfoot>
+                                            </table>
+                                        </div>
+                                        <div class="modal-footer border-top d-flex justify-content-between">
+                                            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="window.print()">
+                                                <i class="bi bi-printer me-1"></i>In phiếu báo
+                                            </button>
+                                            <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Đóng</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                         </td>
                     </tr>
                 </c:forEach>
@@ -142,5 +253,3 @@
 </div>
 
 <jsp:include page="/WEB-INF/views/shared/footer.jsp" />
-
-

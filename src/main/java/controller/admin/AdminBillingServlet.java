@@ -30,6 +30,7 @@ public class AdminBillingServlet extends HttpServlet {
         if ("/admin/invoices".equals(servletPath)) {
             List<Invoice> invoices = adminService.getAllInvoices();
             req.setAttribute("invoices", invoices);
+            req.setAttribute("rates", adminService.getServiceRates());
             req.getRequestDispatcher("/WEB-INF/views/admin/invoice-list.jsp").forward(req, resp);
             return;
         }

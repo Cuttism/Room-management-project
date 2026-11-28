@@ -127,6 +127,18 @@ public class AdminService {
         return roomDAO.getLibraryImages();
     }
 
+    public List<model.RoomAppointment> getActiveAppointments() {
+        return roomDAO.getActiveAppointments();
+    }
+
+    public List<model.RoomAppointment> getAllAppointments() {
+        return roomDAO.getAllAppointments();
+    }
+
+    public boolean updateAppointmentStatus(int appointmentId, String status) {
+        return roomDAO.updateAppointmentStatus(appointmentId, status);
+    }
+
     public boolean deleteRoomImage(int imageId) {
         return roomDAO.deleteRoomImage(imageId);
     }

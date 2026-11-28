@@ -10,8 +10,8 @@
 <div class="container py-5">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <h4 class="fw-bold text-slate-800 mb-1">Lịch Sử Hóa Đơn Tiền Phòng</h4>
-            <span class="text-muted small">Chi tiết chỉ số điện, nước, các khoản phí và thanh toán trực tuyến qua VietQR</span>
+            <h4 class="fw-bold text-slate-800 mb-1">Lịch Sử Hóa Đơn & Phiếu Báo Tiền Phòng</h4>
+            <span class="text-muted small">Xem bảng kê chi tiết từng chỉ số điện, nước, phí dịch vụ và thanh toán trực tuyến qua VietQR</span>
         </div>
     </div>
 
@@ -53,11 +53,21 @@
                         </thead>
                         <tbody>
                             <c:forEach items="${invoices}" var="inv">
+                                <c:set var="usedE" value="${inv.newElec - inv.oldElec}" />
+                                <c:set var="usedW" value="${inv.newWater - inv.oldWater}" />
+                                <c:set var="elecCost" value="${usedE * rates.electricityPerKwh}" />
+                                <c:set var="waterCost" value="${usedW * rates.waterPerM3}" />
                                 <tr>
                                     <td class="fw-semibold text-primary">#INV-${inv.invoiceId}</td>
                                     <td><strong>Tháng ${inv.billingMonth}/${inv.billingYear}</strong></td>
-                                    <td>${inv.newElec - inv.oldElec} kWh</td>
-                                    <td>${inv.newWater - inv.oldWater} m³</td>
+                                    <td>
+                                        <div>${usedE} kWh</div>
+                                        <small class="text-muted">(${inv.oldElec} &rarr; ${inv.newElec})</small>
+                                    </td>
+                                    <td>
+                                        <div>${usedW} m³</div>
+                                        <small class="text-muted">(${inv.oldWater} &rarr; ${inv.newWater})</small>
+                                    </td>
                                     <td class="fw-bold text-slate-800">
                                         <fmt:formatNumber value="${inv.totalAmount}" pattern="#,###" /> đ
                                     </td>
@@ -81,22 +91,97 @@
                                         </c:choose>
                                     </td>
                                     <td class="text-end">
-                                        <c:choose>
-                                            <c:when test="${inv.paymentStatus == 'PAID'}">
-                                                <span class="text-muted small"><i class="bi bi-check-circle text-success me-1"></i>Hoàn tất</span>
-                                            </c:when>
-                                            <c:when test="${inv.paymentStatus == 'PENDING'}">
-                                                <span class="text-muted small"><i class="bi bi-clock text-warning me-1"></i>Chờ chủ trọ duyệt</span>
-                                            </c:when>
-                                            <c:otherwise>
+                                        <div class="d-inline-flex gap-1 align-items-center">
+                                            <button type="button" class="btn btn-sm btn-outline-secondary"
+                                                    data-bs-toggle="modal" data-bs-target="#custReceiptModal_${inv.invoiceId}">
+                                                <i class="bi bi-file-earmark-text me-1"></i>Chi tiết
+                                            </button>
+                                            <c:if test="${inv.paymentStatus == 'UNPAID'}">
                                                 <button type="button" class="btn btn-sm btn-primary fw-medium" 
                                                         data-bs-toggle="modal" data-bs-target="#payModal_${inv.invoiceId}">
-                                                    <i class="bi bi-qr-code me-1"></i> Thanh toán
+                                                    <i class="bi bi-qr-code me-1"></i>Thanh toán
                                                 </button>
-                                            </c:otherwise>
-                                        </c:choose>
+                                            </c:if>
+                                        </div>
                                     </td>
                                 </tr>
+
+                                <!-- Modal Chi tiết Phiếu báo tiền phòng -->
+                                <div class="modal fade" id="custReceiptModal_${inv.invoiceId}" tabindex="-1" aria-hidden="true">
+                                    <div class="modal-dialog modal-dialog-centered">
+                                        <div class="modal-content rounded-4 border-0 shadow">
+                                            <div class="modal-header border-bottom">
+                                                <div>
+                                                    <h5 class="modal-title fw-bold">Phiếu Báo Tiền Phòng #INV-${inv.invoiceId}</h5>
+                                                    <small class="text-muted">Kỳ thu: Tháng ${inv.billingMonth}/${inv.billingYear} &mdash; Phòng P.${inv.contract.room.roomNumber}</small>
+                                                </div>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                            </div>
+                                            <div class="modal-body p-4">
+                                                <table class="table table-sm align-middle mb-0">
+                                                    <thead class="table-light">
+                                                        <tr>
+                                                            <th>Khoản thu</th>
+                                                            <th>Diễn giải</th>
+                                                            <th class="text-end">Thành tiền</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <tr>
+                                                            <td class="fw-medium">1. Tiền phòng</td>
+                                                            <td class="small text-muted">Phòng P.${inv.contract.room.roomNumber}</td>
+                                                            <td class="text-end fw-semibold">
+                                                                <fmt:formatNumber value="${inv.contract.room.basePrice}" pattern="#,###" /> đ
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td class="fw-medium">2. Tiền điện</td>
+                                                            <td class="small text-muted">${inv.oldElec} &rarr; ${inv.newElec} (${usedE} kWh &times; <fmt:formatNumber value="${rates.electricityPerKwh}" pattern="#,###" />đ)</td>
+                                                            <td class="text-end fw-semibold">
+                                                                <fmt:formatNumber value="${elecCost}" pattern="#,###" /> đ
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td class="fw-medium">3. Tiền nước</td>
+                                                            <td class="small text-muted">${inv.oldWater} &rarr; ${inv.newWater} (${usedW} m³ &times; <fmt:formatNumber value="${rates.waterPerM3}" pattern="#,###" />đ)</td>
+                                                            <td class="text-end fw-semibold">
+                                                                <fmt:formatNumber value="${waterCost}" pattern="#,###" /> đ
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td class="fw-medium">4. Internet / Wifi</td>
+                                                            <td class="small text-muted">Cố định hàng tháng</td>
+                                                            <td class="text-end fw-semibold">
+                                                                <fmt:formatNumber value="${rates.internetFee}" pattern="#,###" /> đ
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td class="fw-medium">5. Phí Vệ sinh & Rác</td>
+                                                            <td class="small text-muted">Cố định hàng tháng</td>
+                                                            <td class="text-end fw-semibold">
+                                                                <fmt:formatNumber value="${rates.trashFee}" pattern="#,###" /> đ
+                                                            </td>
+                                                        </tr>
+                                                    </tbody>
+                                                    <tfoot class="border-top">
+                                                        <tr>
+                                                            <th colspan="2" class="pt-3 fs-6">Tổng cộng:</th>
+                                                            <th class="text-end pt-3 fs-5 text-primary">
+                                                                <fmt:formatNumber value="${inv.totalAmount}" pattern="#,###" /> đ
+                                                            </th>
+                                                        </tr>
+                                                    </tfoot>
+                                                </table>
+                                            </div>
+                                            <div class="modal-footer border-top d-flex justify-content-between">
+                                                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="window.print()">
+                                                    <i class="bi bi-printer me-1"></i>In phiếu
+                                                </button>
+                                                <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Đóng</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
 
                                 <!-- Modal Quét mã VietQR -->
                                 <div class="modal fade" id="payModal_${inv.invoiceId}" tabindex="-1" aria-hidden="true">
@@ -109,7 +194,7 @@
                                             <div class="modal-body text-center p-4">
                                                 <p class="text-muted small mb-3">Mở ứng dụng Ngân hàng (MB, VCB, Techcombank...) hoặc MoMo quét mã QR dưới đây:</p>
                                                 
-                                                <!-- VietQR Image Mockup -->
+                                                <!-- VietQR Image -->
                                                 <div class="border p-3 rounded-3 d-inline-block bg-white shadow-sm mb-3">
                                                     <img src="https://api.vietqr.io/image/970422-0987654321-compact.jpg?amount=${inv.totalAmount}&addInfo=INV%20${inv.invoiceId}" 
                                                          alt="VietQR Payment" class="img-fluid rounded" style="max-width: 250px;">
@@ -145,14 +230,36 @@
             </div>
         </div>
 
-        <!-- Cột thông tin quy định -->
+        <!-- Cột thông tin đơn giá & quy định -->
         <div class="col-12 col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                <h6 class="fw-bold text-slate-800 mb-3"><i class="bi bi-sliders text-primary me-2"></i>Đơn Giá Dịch Vụ Đang Áp Dụng</h6>
+                <ul class="list-unstyled small mb-0">
+                    <li class="d-flex justify-content-between py-2 border-bottom">
+                        <span class="text-muted">Đơn giá Điện:</span>
+                        <strong><fmt:formatNumber value="${rates.electricityPerKwh}" pattern="#,###" /> đ / kWh</strong>
+                    </li>
+                    <li class="d-flex justify-content-between py-2 border-bottom">
+                        <span class="text-muted">Đơn giá Nước:</span>
+                        <strong><fmt:formatNumber value="${rates.waterPerM3}" pattern="#,###" /> đ / m³</strong>
+                    </li>
+                    <li class="d-flex justify-content-between py-2 border-bottom">
+                        <span class="text-muted">Internet / Wifi:</span>
+                        <strong><fmt:formatNumber value="${rates.internetFee}" pattern="#,###" /> đ / tháng</strong>
+                    </li>
+                    <li class="d-flex justify-content-between py-2">
+                        <span class="text-muted">Phí vệ sinh & rác:</span>
+                        <strong><fmt:formatNumber value="${rates.trashFee}" pattern="#,###" /> đ / tháng</strong>
+                    </li>
+                </ul>
+            </div>
+
             <div class="card border-0 shadow-sm rounded-4 p-4">
                 <h6 class="fw-bold text-slate-800 mb-3"><i class="bi bi-credit-card-2-front text-primary me-2"></i>Hướng Dẫn Thanh Toán</h6>
                 <ul class="small text-muted ps-3 mb-0" style="line-height: 1.8;">
                     <li>Hóa đơn tiền phòng được chốt từ ngày 25 đến 30 hàng tháng.</li>
-                    <li>Khách thuê vui lòng thanh toán trong vòng 5 ngày kể từ ngày nhận hóa đơn.</li>
-                    <li>Sau khi quét mã QR thành công, hệ thống sẽ tự động cập nhật trạng thái hoặc chủ trọ sẽ đối soát và đánh dấu <strong>Đã thanh toán</strong>.</li>
+                    <li>Bấm nút <strong>Chi tiết</strong> trên từng hóa đơn để xem bảng kê chỉ số điện nước cũ và mới.</li>
+                    <li>Sau khi quét mã VietQR và xác nhận, hóa đơn chuyển sang trạng thái <strong>Đang chờ xác nhận</strong> để chủ trọ đối soát.</li>
                 </ul>
             </div>
         </div>
@@ -160,5 +267,3 @@
 </div>
 
 <jsp:include page="/WEB-INF/views/shared/client-footer.jsp" />
-
-

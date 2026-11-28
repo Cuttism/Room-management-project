@@ -36,10 +36,10 @@
                     <!-- Chọn phòng trống -->
                     <div class="col-md-6">
                         <label for="roomId" class="form-label fw-semibold">Chọn phòng cho thuê <span class="text-danger">*</span></label>
-                        <select class="form-select" id="roomId" name="roomId" required>
-                            <option value="">-- Chọn phòng còn trống --</option>
+                        <select class="form-select" id="roomId" name="roomId" required onchange="syncDepositWithRoomPrice(this)">
+                            <option value="" data-price="">-- Chọn phòng còn trống --</option>
                             <c:forEach items="${rooms}" var="r">
-                                <option value="${r.roomId}">
+                                <option value="${r.roomId}" data-price="${r.basePrice}" ${param.roomId == r.roomId ? 'selected' : ''}>
                                     Phòng ${r.roomNumber} - Giá: <fmt:formatNumber value="${r.basePrice}" pattern="#,###" /> đ/tháng
                                 </option>
                             </c:forEach>
@@ -94,6 +94,15 @@
 </div>
 
 <script>
+    function syncDepositWithRoomPrice(selectEl) {
+        const opt = selectEl.options[selectEl.selectedIndex];
+        const price = opt ? opt.getAttribute('data-price') : '';
+        const depositInput = document.getElementById('depositAmount');
+        if (price && depositInput) {
+            depositInput.value = parseInt(price);
+        }
+    }
+
     // Set default dates: startDate is today, endDate is 6 months later
     document.addEventListener("DOMContentLoaded", function () {
         const today = new Date().toISOString().split('T')[0];
@@ -105,6 +114,11 @@
         const endInput = document.getElementById('endDate');
         if (startInput && !startInput.value) startInput.value = today;
         if (endInput && !endInput.value) endInput.value = endFormatted;
+
+        const roomSelect = document.getElementById('roomId');
+        if (roomSelect && roomSelect.value) {
+            syncDepositWithRoomPrice(roomSelect);
+        }
     });
 </script>
 

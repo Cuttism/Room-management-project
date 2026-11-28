@@ -17,7 +17,7 @@ import service.AdminService;
 /**
  * Controller for Admin Dashboard (KPIs, 6-month Revenue Chart, Recent Invoices).
  */
-@WebServlet(name = "AdminDashboardServlet", urlPatterns = {"/admin/dashboard", "/admin"})
+@WebServlet(name = "AdminDashboardServlet", urlPatterns = {"/admin/dashboard", "/admin", "/admin/appointments/status"})
 public class AdminDashboardServlet extends HttpServlet {
     private final AdminService adminService = new AdminService();
 
@@ -37,13 +37,43 @@ public class AdminDashboardServlet extends HttpServlet {
         Map<String, BigDecimal> revenueStats = adminService.getRevenueLast6Months();
         req.setAttribute("revenueStats", revenueStats);
 
-        // 3. Get recent invoices
-        List<Invoice> recentInvoices = adminService.getAllInvoices();
-        if (recentInvoices.size() > 5) {
-            recentInvoices = recentInvoices.subList(0, 5);
+        // 3. Get recent invoices & pending verification invoices
+        List<Invoice> allInvoices = adminService.getAllInvoices();
+        List<Invoice> pendingInvoices = new java.util.ArrayList<>();
+        for (Invoice inv : allInvoices) {
+            if ("PENDING".equalsIgnoreCase(inv.getPaymentStatus())) {
+                pendingInvoices.add(inv);
+            }
         }
+        req.setAttribute("pendingInvoices", pendingInvoices);
+
+        // 4. Get pending / waiting room viewing appointments & full appointment history
+        req.setAttribute("appointments", adminService.getActiveAppointments());
+        req.setAttribute("allAppointments", adminService.getAllAppointments());
+
+        List<Invoice> recentInvoices = allInvoices.size() > 6 ? allInvoices.subList(0, 6) : allInvoices;
         req.setAttribute("recentInvoices", recentInvoices);
 
         req.getRequestDispatcher("/WEB-INF/views/admin/dashboard.jsp").forward(req, resp);
+    }
+
+    @Override
+    protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        req.setCharacterEncoding("UTF-8");
+        String apptIdStr = req.getParameter("appointmentId");
+        String status = req.getParameter("status");
+        String fromTab = req.getParameter("fromTab");
+        try {
+            int appointmentId = Integer.parseInt(apptIdStr);
+            if (appointmentId > 0 && status != null) {
+                adminService.updateAppointmentStatus(appointmentId, status);
+            }
+        } catch (Exception ignored) {
+        }
+        if ("appointments".equals(fromTab)) {
+            resp.sendRedirect(req.getContextPath() + "/admin/dashboard?tab=appointments&msg=AppointmentUpdated");
+        } else {
+            resp.sendRedirect(req.getContextPath() + "/admin/dashboard?msg=AppointmentUpdated");
+        }
     }
 }

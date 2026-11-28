@@ -95,7 +95,7 @@ public class InvoiceDAO {
         List<Invoice> list = new ArrayList<>();
         String sql = "SELECT i.invoice_id, i.contract_id, i.billing_month, i.billing_year, i.old_elec, i.new_elec, " +
                      "i.old_water, i.new_water, i.total_amount, i.payment_status, " +
-                     "c.room_id, c.user_id, r.room_number, u.full_name " +
+                     "c.room_id, c.user_id, r.room_number, r.base_price, u.full_name, u.phone, u.email " +
                      "FROM Invoices i " +
                      "JOIN Contracts c ON i.contract_id = c.contract_id " +
                      "JOIN Rooms r ON c.room_id = r.room_id " +
@@ -396,23 +396,31 @@ public class InvoiceDAO {
     }
 
     /**
-     * Get monthly revenue statistics for the last 6 months.
+     * Get monthly revenue statistics for the last 6 months in chronological order.
      */
     public Map<String, BigDecimal> getRevenueLast6Months() {
-        Map<String, BigDecimal> stats = new HashMap<>();
+        Map<String, BigDecimal> stats = new java.util.LinkedHashMap<>();
         String sql = "SELECT billing_month, billing_year, SUM(total_amount) AS revenue " +
-                     "FROM Invoices " +
-                     "WHERE payment_status = 'PAID' " +
+                     "FROM (SELECT TOP 6 billing_month, billing_year, total_amount FROM Invoices WHERE payment_status = 'PAID') AS sub " +
                      "GROUP BY billing_year, billing_month " +
-                     "ORDER BY billing_year DESC, billing_month DESC";
+                     "ORDER BY billing_year ASC, billing_month ASC";
+        String sqlFull = "SELECT billing_month, billing_year, SUM(total_amount) AS revenue " +
+                         "FROM Invoices " +
+                         "WHERE payment_status = 'PAID' " +
+                         "GROUP BY billing_year, billing_month " +
+                         "ORDER BY billing_year ASC, billing_month ASC";
         try (Connection conn = DBContext.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql);
+             PreparedStatement ps = conn.prepareStatement(sqlFull);
              ResultSet rs = ps.executeQuery()) {
-            int count = 0;
-            while (rs.next() && count < 6) {
-                String key = "T" + rs.getInt("billing_month") + "/" + rs.getInt("billing_year");
-                stats.put(key, rs.getBigDecimal("revenue"));
-                count++;
+            List<String> keys = new ArrayList<>();
+            List<BigDecimal> vals = new ArrayList<>();
+            while (rs.next()) {
+                keys.add("T" + rs.getInt("billing_month") + "/" + rs.getInt("billing_year"));
+                vals.add(rs.getBigDecimal("revenue"));
+            }
+            int start = Math.max(0, keys.size() - 6);
+            for (int idx = start; idx < keys.size(); idx++) {
+                stats.put(keys.get(idx), vals.get(idx));
             }
         } catch (SQLException e) {
             LOGGER.log(Level.SEVERE, "Error getRevenueLast6Months", e);
@@ -428,14 +436,16 @@ public class InvoiceDAO {
 
         // 1. Total paid revenue this month
         String sqlRevenue = "SELECT ISNULL(SUM(total_amount), 0) FROM Invoices WHERE billing_month = ? AND billing_year = ? AND payment_status = 'PAID'";
-        // 2. Unpaid amount
-        String sqlUnpaid = "SELECT ISNULL(SUM(total_amount), 0) FROM Invoices WHERE payment_status = 'UNPAID'";
+        // 2. Unpaid amount (UNPAID + PENDING)
+        String sqlUnpaid = "SELECT ISNULL(SUM(total_amount), 0) FROM Invoices WHERE payment_status IN ('UNPAID', 'PENDING')";
         // 3. Count Available Rooms
         String sqlAvailableRooms = "SELECT COUNT(*) FROM Rooms WHERE status = 'AVAILABLE' AND is_active = 1";
         // 4. Count Occupied Rooms
         String sqlOccupiedRooms = "SELECT COUNT(*) FROM Rooms WHERE status = 'OCCUPIED' AND is_active = 1";
         // 5. Count Open Maintenance Tickets
-        String sqlOpenTickets = "SELECT COUNT(*) FROM MaintenanceTickets WHERE status IN ('OPEN', 'PENDING')";
+        String sqlOpenTickets = "SELECT COUNT(*) FROM MaintenanceTickets WHERE status IN ('OPEN', 'IN_PROGRESS')";
+        // 6. Count Pending Verification Invoices
+        String sqlPendingInvoices = "SELECT COUNT(*) FROM Invoices WHERE payment_status = 'PENDING'";
 
         try (Connection conn = DBContext.getConnection()) {
             try (PreparedStatement ps = conn.prepareStatement(sqlRevenue)) {
@@ -460,6 +470,10 @@ public class InvoiceDAO {
             try (PreparedStatement ps = conn.prepareStatement(sqlOpenTickets);
                  ResultSet rs = ps.executeQuery()) {
                 kpis.put("openTicketsCount", rs.next() ? rs.getInt(1) : 0);
+            }
+            try (PreparedStatement ps = conn.prepareStatement(sqlPendingInvoices);
+                 ResultSet rs = ps.executeQuery()) {
+                kpis.put("pendingInvoicesCount", rs.next() ? rs.getInt(1) : 0);
             }
         } catch (SQLException e) {
             LOGGER.log(Level.SEVERE, "Error getDashboardKPIs", e);
@@ -488,11 +502,14 @@ public class InvoiceDAO {
         Room r = new Room();
         r.setRoomId(c.getRoomId());
         r.setRoomNumber(rs.getString("room_number"));
+        r.setBasePrice(rs.getBigDecimal("base_price"));
         c.setRoom(r);
 
         User u = new User();
         u.setUserId(c.getUserId());
         u.setFullName(rs.getString("full_name"));
+        u.setPhone(rs.getString("phone"));
+        u.setEmail(rs.getString("email"));
         c.setUser(u);
 
         i.setContract(c);

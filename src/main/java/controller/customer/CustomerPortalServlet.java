@@ -32,6 +32,7 @@ public class CustomerPortalServlet extends HttpServlet {
     private final ContractDAO contractDAO = new ContractDAO();
     private final InvoiceDAO invoiceDAO = new InvoiceDAO();
     private final MaintenanceTicketDAO ticketDAO = new MaintenanceTicketDAO();
+    private final dal.RoomDAO roomDAO = new dal.RoomDAO();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
@@ -47,7 +48,56 @@ public class CustomerPortalServlet extends HttpServlet {
         switch (servletPath) {
             case "/customer/contract":
                 Contract myContract = findActiveContractByUserId(currentUser.getUserId());
+                if (myContract != null) {
+                    model.Room fullRoom = roomDAO.getRoomById(myContract.getRoomId());
+                    if (fullRoom != null) {
+                        myContract.setRoom(fullRoom);
+                    }
+                    // Calculate contract timeline progress
+                    if (myContract.getStartDate() != null && myContract.getEndDate() != null) {
+                        java.time.LocalDate start = myContract.getStartDate().toLocalDate();
+                        java.time.LocalDate end = myContract.getEndDate().toLocalDate();
+                        java.time.LocalDate today = java.time.LocalDate.now();
+                        long totalDays = Math.max(1, java.time.temporal.ChronoUnit.DAYS.between(start, end));
+                        long elapsedDays = Math.max(0, Math.min(totalDays, java.time.temporal.ChronoUnit.DAYS.between(start, today)));
+                        long remainingDays = Math.max(0, java.time.temporal.ChronoUnit.DAYS.between(today, end));
+                        int progressPct = (int) Math.min(100, Math.max(0, (elapsedDays * 100) / totalDays));
+                        req.setAttribute("remainingDays", remainingDays);
+                        req.setAttribute("progressPct", progressPct);
+                    }
+                }
+
+                // Summarize tenant's invoices and open tickets for dashboard overview
+                List<Invoice> allInvForDash = invoiceDAO.getAllInvoices();
+                Invoice currentUnpaidInvoice = null;
+                Invoice latestTenantInvoice = null;
+                int unpaidCount = 0;
+                for (Invoice inv : allInvForDash) {
+                    if (inv.getContract() != null && inv.getContract().getUserId() == currentUser.getUserId()) {
+                        if (latestTenantInvoice == null) {
+                            latestTenantInvoice = inv;
+                        }
+                        if (!"PAID".equalsIgnoreCase(inv.getPaymentStatus())) {
+                            unpaidCount++;
+                            if (currentUnpaidInvoice == null) {
+                                currentUnpaidInvoice = inv;
+                            }
+                        }
+                    }
+                }
+                int openTicketCount = 0;
+                for (MaintenanceTicket t : ticketDAO.getAllTickets()) {
+                    if (t.getUserId() == currentUser.getUserId() && ("OPEN".equalsIgnoreCase(t.getStatus()) || "IN_PROGRESS".equalsIgnoreCase(t.getStatus()))) {
+                        openTicketCount++;
+                    }
+                }
+
                 req.setAttribute("contract", myContract);
+                req.setAttribute("rates", invoiceDAO.getServiceRates());
+                req.setAttribute("latestInvoice", latestTenantInvoice);
+                req.setAttribute("currentUnpaidInvoice", currentUnpaidInvoice);
+                req.setAttribute("unpaidCount", unpaidCount);
+                req.setAttribute("openTicketCount", openTicketCount);
                 req.getRequestDispatcher("/WEB-INF/views/customer/dashboard.jsp").forward(req, resp);
                 break;
 
@@ -60,6 +110,7 @@ public class CustomerPortalServlet extends HttpServlet {
                     }
                 }
                 req.setAttribute("invoices", myInvoices);
+                req.setAttribute("rates", invoiceDAO.getServiceRates());
                 req.getRequestDispatcher("/WEB-INF/views/customer/invoices.jsp").forward(req, resp);
                 break;
 

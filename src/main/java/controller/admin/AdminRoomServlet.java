@@ -68,7 +68,13 @@ public class AdminRoomServlet extends HttpServlet {
             case "/admin/rooms":
             default:
                 List<Room> rooms = adminService.getAllRooms();
+                List<model.Contract> activeContracts = adminService.getActiveContracts();
+                java.util.Map<Integer, model.Contract> roomContractMap = new java.util.HashMap<>();
+                for (model.Contract c : activeContracts) {
+                    roomContractMap.put(c.getRoomId(), c);
+                }
                 req.setAttribute("rooms", rooms);
+                req.setAttribute("roomContractMap", roomContractMap);
                 req.getRequestDispatcher("/WEB-INF/views/admin/room-list.jsp").forward(req, resp);
                 break;
         }
