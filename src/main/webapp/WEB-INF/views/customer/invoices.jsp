@@ -27,10 +27,74 @@
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     </c:if>
+    <c:if test="${param.msg == 'WebhookPaid'}">
+        <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i><strong>Đối soát tự động thành công!</strong> Cổng thanh toán đã gửi phản hồi Webhook và cập nhật trạng thái hóa đơn sang <strong>Đã thanh toán (PAID)</strong>.
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    </c:if>
     <c:if test="${param.error == 'PaymentFailed'}">
         <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
             <i class="bi bi-exclamation-triangle me-2"></i>Không thể xác nhận thanh toán cho hóa đơn này. Vui lòng thử lại!
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    </c:if>
+
+    <!-- Chi tiết hóa đơn khi truy cập trực tiếp GET /customer/invoices/{id} -->
+    <c:if test="${not empty selectedInvoice}">
+        <c:set var="selUsedE" value="${selectedInvoice.newElec - selectedInvoice.oldElec}" />
+        <c:set var="selUsedW" value="${selectedInvoice.newWater - selectedInvoice.oldWater}" />
+        <div class="card border-0 shadow-sm rounded-4 mb-4 border-start border-primary border-4">
+            <div class="card-header bg-white py-3 px-4 border-bottom d-flex justify-content-between align-items-center">
+                <div>
+                    <h5 class="fw-bold text-slate-800 mb-0">
+                        <i class="bi bi-receipt-cutoff text-primary me-2"></i>Chi Tiết Phiếu Báo Tiền Phòng #INV-${selectedInvoice.invoiceId}
+                    </h5>
+                    <small class="text-muted">Kỳ thu: Tháng ${selectedInvoice.billingMonth}/${selectedInvoice.billingYear} &mdash; Phòng P.${selectedInvoice.contract.room.roomNumber}</small>
+                </div>
+                <a href="${pageContext.request.contextPath}/customer/invoices" class="btn btn-sm btn-outline-secondary">
+                    <i class="bi bi-x-lg me-1"></i>Đóng chi tiết
+                </a>
+            </div>
+            <div class="card-body p-4">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <div class="p-3 bg-light rounded-3 border">
+                            <span class="small text-muted d-block">1. Tiền phòng cơ bản</span>
+                            <strong class="fs-6 text-slate-800"><fmt:formatNumber value="${selectedInvoice.contract.room.basePrice}" pattern="#,###" /> đ</strong>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="p-3 bg-light rounded-3 border">
+                            <span class="small text-muted d-block">2. Tiền điện (${selectedInvoice.oldElec} &rarr; ${selectedInvoice.newElec}: ${selUsedE} kWh)</span>
+                            <strong class="fs-6 text-slate-800"><fmt:formatNumber value="${selUsedE * rates.electricityPerKwh}" pattern="#,###" /> đ</strong>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="p-3 bg-light rounded-3 border">
+                            <span class="small text-muted d-block">3. Tiền nước (${selectedInvoice.oldWater} &rarr; ${selectedInvoice.newWater}: ${selUsedW} m³)</span>
+                            <strong class="fs-6 text-slate-800"><fmt:formatNumber value="${selUsedW * rates.waterPerM3}" pattern="#,###" /> đ</strong>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="p-3 bg-light rounded-3 border">
+                            <span class="small text-muted d-block">4. Phí Wifi & Vệ sinh</span>
+                            <strong class="fs-6 text-slate-800"><fmt:formatNumber value="${rates.internetFee + rates.trashFee}" pattern="#,###" /> đ</strong>
+                        </div>
+                    </div>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top">
+                    <div>
+                        <span class="text-muted small">Tổng cộng thanh toán:</span>
+                        <span class="fs-5 fw-bold text-primary ms-2"><fmt:formatNumber value="${selectedInvoice.totalAmount}" pattern="#,###" /> VNĐ</span>
+                    </div>
+                    <c:if test="${selectedInvoice.paymentStatus == 'UNPAID'}">
+                        <button type="button" class="btn btn-primary btn-sm fw-semibold" data-bs-toggle="modal" data-bs-target="#payModal_${selectedInvoice.invoiceId}">
+                            <i class="bi bi-qr-code me-1"></i>Thanh toán ngay
+                        </button>
+                    </c:if>
+                </div>
+            </div>
         </div>
     </c:if>
 
@@ -203,12 +267,25 @@
                                                 <div class="fs-4 fw-bold text-primary mb-2">
                                                     <fmt:formatNumber value="${inv.totalAmount}" pattern="#,###" /> VNĐ
                                                 </div>
-                                                <div class="small text-muted mb-4">Nội dung chuyển khoản: <code>INV ${inv.invoiceId}</code></div>
+                                                <div class="small text-muted mb-3">Nội dung chuyển khoản: <code>INV ${inv.invoiceId}</code></div>
 
-                                                <form action="${pageContext.request.contextPath}/customer/invoices/${inv.invoiceId}/pay" method="post">
-                                                    <button type="submit" class="btn btn-success w-100 py-2 fw-semibold">
-                                                        <i class="bi bi-shield-check me-1"></i> Tôi đã hoàn tất chuyển khoản
-                                                    </button>
+                                                <form action="${pageContext.request.contextPath}/customer/invoices/${inv.invoiceId}/pay" method="post" class="text-start">
+                                                    <div class="mb-3">
+                                                        <label class="form-label small fw-semibold text-slate-800">Chọn cổng thanh toán trực tuyến:</label>
+                                                        <select name="paymentMethod" class="form-select form-select-sm fw-medium">
+                                                            <option value="VIETQR" selected>VietQR (Chuyển khoản Ngân hàng 24/7)</option>
+                                                            <option value="VNPAY">VNPay QR / Cổng thanh toán VNPay</option>
+                                                            <option value="MOMO">Ví điện tử MoMo</option>
+                                                        </select>
+                                                    </div>
+                                                    <div class="d-grid gap-2">
+                                                        <button type="submit" class="btn btn-success w-100 py-2 fw-semibold">
+                                                            <i class="bi bi-shield-check me-1"></i> Tôi đã hoàn tất chuyển khoản (Chờ đối soát)
+                                                        </button>
+                                                        <button type="submit" name="autoWebhook" value="true" class="btn btn-outline-primary btn-sm py-2 fw-semibold">
+                                                            <i class="bi bi-lightning-charge-fill me-1"></i> Thanh toán & Đối soát tự động ngay (Webhook Callback)
+                                                        </button>
+                                                    </div>
                                                 </form>
                                             </div>
                                         </div>

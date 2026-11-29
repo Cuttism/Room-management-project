@@ -109,6 +109,18 @@ public class Room implements Serializable {
         this.images = images;
     }
 
+    /**
+     * Returns estimated room area in m² (derived from maxOccupants/floor tier for search filtering).
+     */
+    public int getArea() {
+        if (maxOccupants >= 4) {
+            return 35;
+        } else if (maxOccupants == 3) {
+            return 28;
+        }
+        return 22;
+    }
+
     @Override
     public String toString() {
         return "Room{" +

@@ -1,21 +1,21 @@
 package controller.guest;
 
-import dal.UserDAO;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import model.User;
-
 import java.io.IOException;
+import model.User;
+import service.GuestService;
+import service.GuestServiceImpl;
 
 /**
  * Controller for Guest registration (Sign Up): GET/POST /guest/register and /register.
  */
 @WebServlet(name = "GuestRegisterServlet", urlPatterns = {"/guest/register", "/register"})
 public class GuestRegisterServlet extends HttpServlet {
-    private final UserDAO userDAO = new UserDAO();
+    private final GuestService guestService = new GuestServiceImpl();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
@@ -72,7 +72,7 @@ public class GuestRegisterServlet extends HttpServlet {
         }
 
         // Check if email already exists in database
-        User existingByEmail = userDAO.getUserByEmail(email);
+        User existingByEmail = guestService.getUserByEmail(email);
         if (existingByEmail != null) {
             req.setAttribute("errorMessage", "Địa chỉ email '" + email + "' đã được đăng ký. Vui lòng dùng email khác!");
             req.getRequestDispatcher("/WEB-INF/views/guest/register.jsp").forward(req, resp);
@@ -80,7 +80,7 @@ public class GuestRegisterServlet extends HttpServlet {
         }
 
         // Check if phone already exists in database
-        User existingByPhone = userDAO.getUserByPhone(phone);
+        User existingByPhone = guestService.getUserByPhone(phone);
         if (existingByPhone != null) {
             req.setAttribute("errorMessage", "Số điện thoại '" + phone + "' đã được đăng ký. Vui lòng dùng số khác!");
             req.getRequestDispatcher("/WEB-INF/views/guest/register.jsp").forward(req, resp);
@@ -88,7 +88,7 @@ public class GuestRegisterServlet extends HttpServlet {
         }
 
         // Insert new customer into Users table in SQL Server
-        int newId = userDAO.insertCustomer(fullName.trim(), phone, email, password.trim());
+        int newId = guestService.registerCustomer(fullName.trim(), phone, email, password.trim());
         if (newId > 0) {
             resp.sendRedirect(req.getContextPath() + "/login?msg=registered");
         } else {

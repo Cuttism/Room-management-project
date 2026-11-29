@@ -237,25 +237,55 @@
             <div class="col-12 col-lg-4">
                 <div class="card-custom p-4 h-100 d-flex flex-column justify-content-between">
                     <div>
-                        <h6 class="fw-bold mb-3 text-slate-800">Tác Vụ Nhanh Quản Trị</h6>
-                        <div class="d-flex flex-column gap-2 mb-3">
-                            <a href="${pageContext.request.contextPath}/admin/billing" class="btn btn-sm btn-primary py-2 px-3 fw-medium text-start d-flex align-items-center">
-                                <i class="bi bi-lightning-charge-fill me-2 fs-6"></i>
-                                <span>Chốt điện nước tháng ${currentMonth}</span>
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="fw-bold mb-0 text-slate-800">
+                                <i class="bi bi-exclamation-octagon-fill text-danger me-1"></i>Cần Xử Lý Gấp
+                            </h6>
+                            <span class="badge bg-danger-subtle text-danger rounded-pill">
+                                ${(unpaidInvoices != null ? unpaidInvoices.size() : 0) + (urgentTickets != null ? urgentTickets.size() : 0)} mục
+                            </span>
+                        </div>
+
+                        <!-- Danh sách Hóa đơn chưa thu & Phiếu báo hỏng (Mục 9.6) -->
+                        <div class="d-flex flex-column gap-2 mb-3" style="max-height: 195px; overflow-y: auto;">
+                            <c:forEach items="${unpaidInvoices}" var="uInv" end="2">
+                                <div class="p-2 rounded-3 border bg-danger bg-opacity-10 d-flex justify-content-between align-items-center">
+                                    <div class="small">
+                                        <span class="badge bg-danger me-1">Hóa đơn trễ</span>
+                                        <strong class="text-slate-800">P.${uInv.contract.room.roomNumber}</strong>
+                                        <span class="text-muted">(&#8363;<fmt:formatNumber value="${uInv.totalAmount}" pattern="#,###" />)</span>
+                                    </div>
+                                    <a href="${pageContext.request.contextPath}/admin/invoices" class="btn btn-sm btn-link text-danger p-0 fw-semibold text-decoration-none">Thu</a>
+                                </div>
+                            </c:forEach>
+
+                            <c:forEach items="${urgentTickets}" var="uTick" end="2">
+                                <div class="p-2 rounded-3 border bg-warning bg-opacity-10 d-flex justify-content-between align-items-center">
+                                    <div class="small text-truncate me-2">
+                                        <span class="badge bg-warning text-dark me-1">Báo hỏng</span>
+                                        <strong class="text-slate-800">P.${uTick.room.roomNumber}:</strong>
+                                        <span class="text-slate-700"><c:out value="${uTick.title}" /></span>
+                                    </div>
+                                    <a href="${pageContext.request.contextPath}/admin/tickets" class="btn btn-sm btn-link text-warning-emphasis p-0 fw-semibold text-decoration-none">Xử lý</a>
+                                </div>
+                            </c:forEach>
+
+                            <c:if test="${empty unpaidInvoices and empty urgentTickets}">
+                                <div class="text-center py-3 text-muted small border rounded-3 bg-light">
+                                    <i class="bi bi-check2-all text-success fs-5 d-block mb-1"></i>
+                                    Không có hóa đơn trễ hạn hay sự cố tồn đọng!
+                                </div>
+                            </c:if>
+                        </div>
+
+                        <!-- Tác vụ nhanh -->
+                        <div class="d-flex flex-wrap gap-1 mb-2">
+                            <a href="${pageContext.request.contextPath}/admin/billing" class="btn btn-sm btn-primary flex-fill fw-medium">
+                                <i class="bi bi-lightning-charge-fill me-1"></i>Chốt điện nước T${currentMonth}
                             </a>
-                            <a href="${pageContext.request.contextPath}/admin/rooms" class="btn btn-sm btn-outline-primary py-2 px-3 fw-medium text-start d-flex align-items-center">
-                                <i class="bi bi-grid-3x3-gap-fill me-2 fs-6"></i>
-                                <span>Xem sơ đồ phòng theo tầng</span>
+                            <a href="${pageContext.request.contextPath}/admin/contracts/create" class="btn btn-sm btn-outline-success flex-fill fw-medium">
+                                <i class="bi bi-file-earmark-plus me-1"></i>Ký HĐ mới
                             </a>
-                            <a href="${pageContext.request.contextPath}/admin/contracts/create" class="btn btn-sm btn-outline-success py-2 px-3 fw-medium text-start d-flex align-items-center">
-                                <i class="bi bi-file-earmark-plus me-2 fs-6"></i>
-                                <span>Ký hợp đồng cho thuê mới</span>
-                            </a>
-                            <button type="button" class="btn btn-sm btn-outline-dark py-2 px-3 fw-medium text-start d-flex align-items-center"
-                                    onclick="document.getElementById('appointments-tab-btn').click()">
-                                <i class="bi bi-calendar2-check me-2 fs-6"></i>
-                                <span>Quản lý lịch sử khách hẹn xem phòng</span>
-                            </button>
                         </div>
                     </div>
 

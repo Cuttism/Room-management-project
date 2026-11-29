@@ -37,15 +37,28 @@ public class AdminDashboardServlet extends HttpServlet {
         Map<String, BigDecimal> revenueStats = adminService.getRevenueLast6Months();
         req.setAttribute("revenueStats", revenueStats);
 
-        // 3. Get recent invoices & pending verification invoices
+        // 3. Get recent invoices, pending verification invoices & unpaid invoices for Urgent Actions list
         List<Invoice> allInvoices = adminService.getAllInvoices();
         List<Invoice> pendingInvoices = new java.util.ArrayList<>();
+        List<Invoice> unpaidInvoices = new java.util.ArrayList<>();
         for (Invoice inv : allInvoices) {
             if ("PENDING".equalsIgnoreCase(inv.getPaymentStatus())) {
                 pendingInvoices.add(inv);
+            } else if ("UNPAID".equalsIgnoreCase(inv.getPaymentStatus())) {
+                unpaidInvoices.add(inv);
             }
         }
         req.setAttribute("pendingInvoices", pendingInvoices);
+        req.setAttribute("unpaidInvoices", unpaidInvoices);
+
+        // 4. Get urgent open maintenance tickets for Urgent Actions list (Section 9.6)
+        List<model.MaintenanceTicket> urgentTickets = new java.util.ArrayList<>();
+        for (model.MaintenanceTicket t : adminService.getAllTickets()) {
+            if ("OPEN".equalsIgnoreCase(t.getStatus()) || "IN_PROGRESS".equalsIgnoreCase(t.getStatus())) {
+                urgentTickets.add(t);
+            }
+        }
+        req.setAttribute("urgentTickets", urgentTickets);
 
         // 4. Get pending / waiting room viewing appointments & full appointment history
         req.setAttribute("appointments", adminService.getActiveAppointments());

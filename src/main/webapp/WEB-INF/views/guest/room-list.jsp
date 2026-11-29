@@ -87,17 +87,17 @@
             </div>
         </div>
 
-        <!-- Structured Search & Floor Filter Bar -->
+        <!-- Structured Search & Floor/Area/Price Filter Bar -->
         <form action="${pageContext.request.contextPath}/guest/rooms/search" method="get" class="filter-shell text-dark mt-4">
             <div class="row g-2 align-items-center">
-                <div class="col-12 col-md-4">
-                    <label class="form-label small fw-bold text-slate-700 mb-1">Từ khóa hoặc Số phòng</label>
+                <div class="col-12 col-md-3">
+                    <label class="form-label small fw-bold text-slate-700 mb-1">Từ khóa tiện ích / Số phòng</label>
                     <div class="input-group">
                         <span class="input-group-text bg-light border-end-0"><i class="bi bi-search"></i></span>
                         <input type="text" class="form-control border-start-0" name="keyword" value="<c:out value='${param.keyword}'/>" placeholder="Máy lạnh, ban công, P101..." />
                     </div>
                 </div>
-                <div class="col-6 col-md-3">
+                <div class="col-6 col-md-2">
                     <label class="form-label small fw-bold text-slate-700 mb-1">Khu vực Tầng</label>
                     <select class="form-select" name="floor">
                         <option value="">Tất cả các tầng</option>
@@ -105,6 +105,15 @@
                         <option value="2" ${param.floor == '2' ? 'selected' : ''}>Tầng 2 (Khu A)</option>
                         <option value="3" ${param.floor == '3' ? 'selected' : ''}>Tầng 3 (Khu B)</option>
                         <option value="4" ${param.floor == '4' ? 'selected' : ''}>Tầng 4 (Studio)</option>
+                    </select>
+                </div>
+                <div class="col-6 col-md-2">
+                    <label class="form-label small fw-bold text-slate-700 mb-1">Diện tích</label>
+                    <select class="form-select" name="minArea">
+                        <option value="">Mọi diện tích</option>
+                        <option value="20" ${param.minArea == '20' ? 'selected' : ''}>Từ 20 m² trở lên</option>
+                        <option value="25" ${param.minArea == '25' ? 'selected' : ''}>Từ 25 m² trở lên</option>
+                        <option value="30" ${param.minArea == '30' ? 'selected' : ''}>Từ 30 m² (Studio)</option>
                     </select>
                 </div>
                 <div class="col-6 col-md-3">
@@ -116,7 +125,7 @@
                         <option value="5500000" ${param.maxPrice == '5500000' ? 'selected' : ''}>Dưới 5.500.000 đ/tháng</option>
                     </select>
                 </div>
-                <div class="col-12 col-md-2 d-grid align-self-end">
+                <div class="col-6 col-md-2 d-grid align-self-end">
                     <button type="submit" class="btn btn-dark fw-semibold py-2">
                         Lọc phòng ngay
                     </button>
@@ -128,12 +137,19 @@
 
 <!-- Main Rooms Listing -->
 <div class="container pb-5">
+    <c:if test="${not empty errorMessage}">
+        <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>${errorMessage}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    </c:if>
+
     <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-end pb-3 mb-4 border-bottom">
         <div>
             <h2 class="fw-bold mb-1 text-slate-800">Danh Sách Phòng Sẵn Sàng Bàn Giao</h2>
             <p class="text-muted mb-0">Giá niêm yết công khai, đặt cọc đúng 1 tháng tiền phòng, không phát sinh chi phí ẩn</p>
         </div>
-        <c:if test="${not empty param.keyword or not empty param.floor or not empty param.maxPrice}">
+        <c:if test="${not empty param.keyword or not empty param.floor or not empty param.maxPrice or not empty param.minArea}">
             <a href="${pageContext.request.contextPath}/guest/rooms" class="btn btn-sm btn-outline-secondary mt-2 mt-sm-0">
                 Xóa bộ lọc tìm kiếm
             </a>
@@ -175,7 +191,8 @@
                                 </div>
                             </div>
                             <div class="text-end small text-muted">
-                                <i class="bi bi-people-fill me-1"></i>Tối đa <strong>${r.maxOccupants} người</strong>
+                                <div><i class="bi bi-aspect-ratio me-1"></i>Diện tích <strong>~${r.area} m²</strong></div>
+                                <div><i class="bi bi-people-fill me-1"></i>Tối đa <strong>${r.maxOccupants} người</strong></div>
                             </div>
                         </div>
 

@@ -1,89 +1,60 @@
 package controller.guest;
 
-import java.io.IOException;
-import java.math.BigDecimal;
-import java.util.List;
-import java.util.stream.Collectors;
-
-import dal.RoomDAO;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.util.List;
 import model.Room;
 import model.RoomImage;
+import service.GuestService;
+import service.GuestServiceImpl;
 
 /**
  * Controller for Guest module: View available rooms, search, and view room detail.
  */
 @WebServlet(name = "GuestRoomServlet", urlPatterns = {"/guest/rooms", "/guest/rooms/*", "/guest/rooms/search", "/guest/rooms/book-visit"})
 public class GuestRoomServlet extends HttpServlet {
-    private final RoomDAO roomDAO = new RoomDAO();
-    private final dal.InvoiceDAO invoiceDAO = new dal.InvoiceDAO();
+    private final GuestService guestService = new GuestServiceImpl();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         String pathInfo = req.getPathInfo();
-        String servletPath = req.getServletPath();
 
         // Check if viewing room detail: /guest/rooms/{id}
         if (pathInfo != null && pathInfo.length() > 1 && !pathInfo.equals("/search")) {
             try {
                 int roomId = Integer.parseInt(pathInfo.substring(1));
-                Room room = roomDAO.getRoomById(roomId);
+                Room room = guestService.getRoomById(roomId);
                 if (room != null) {
-                    List<RoomImage> images = roomDAO.getImagesByRoomId(roomId);
+                    List<RoomImage> images = guestService.getImagesByRoomId(roomId);
                     req.setAttribute("room", room);
                     req.setAttribute("images", images);
-                    req.setAttribute("rates", invoiceDAO.getServiceRates());
+                    req.setAttribute("rates", guestService.getServiceRates());
                     req.getRequestDispatcher("/WEB-INF/views/guest/room-detail.jsp").forward(req, resp);
                     return;
+                } else {
+                    req.setAttribute("errorMessage", "Không tìm thấy thông tin phòng yêu cầu (Mã phòng #" + roomId + " không tồn tại)!");
                 }
-            } catch (NumberFormatException ignored) {
+            } catch (Exception e) {
+                req.setAttribute("errorMessage", "Mã phòng truy cập không hợp lệ!");
             }
-            resp.sendRedirect(req.getContextPath() + "/guest/rooms");
-            return;
         }
 
         // View list or search available rooms
-        List<Room> availableRooms = roomDAO.getRoomsByStatus("AVAILABLE");
-        List<Room> allRooms = roomDAO.getAllRooms();
-
-        // Filter if search parameters are present
         String keyword = req.getParameter("keyword");
         String maxPriceStr = req.getParameter("maxPrice");
         String floorFilter = req.getParameter("floor");
+        String minAreaStr = req.getParameter("minArea");
 
-        if (keyword != null && !keyword.trim().isEmpty()) {
-            String kw = keyword.toLowerCase().trim();
-            availableRooms = availableRooms.stream()
-                .filter(r -> (r.getAmenities() != null && r.getAmenities().toLowerCase().contains(kw))
-                          || (r.getDescription() != null && r.getDescription().toLowerCase().contains(kw))
-                          || r.getRoomNumber().toLowerCase().contains(kw))
-                .collect(Collectors.toList());
-        }
-
-        if (floorFilter != null && !floorFilter.trim().isEmpty()) {
-            String prefix = "P" + floorFilter.trim();
-            availableRooms = availableRooms.stream()
-                .filter(r -> r.getRoomNumber() != null && r.getRoomNumber().toUpperCase().startsWith(prefix.toUpperCase()))
-                .collect(Collectors.toList());
-        }
-
-        if (maxPriceStr != null && !maxPriceStr.trim().isEmpty()) {
-            try {
-                BigDecimal maxPrice = new BigDecimal(maxPriceStr.trim());
-                availableRooms = availableRooms.stream()
-                    .filter(r -> r.getBasePrice() != null && r.getBasePrice().compareTo(maxPrice) <= 0)
-                    .collect(Collectors.toList());
-            } catch (Exception ignored) {
-            }
-        }
+        List<Room> availableRooms = guestService.searchAvailableRooms(keyword, floorFilter, maxPriceStr, minAreaStr);
+        List<Room> allRooms = guestService.getAllRooms();
 
         req.setAttribute("rooms", availableRooms);
         req.setAttribute("totalBuildingRooms", allRooms.size());
-        req.setAttribute("rates", invoiceDAO.getServiceRates());
+        req.setAttribute("rates", guestService.getServiceRates());
         req.getRequestDispatcher("/WEB-INF/views/guest/room-list.jsp").forward(req, resp);
     }
 
@@ -115,7 +86,7 @@ public class GuestRoomServlet extends HttpServlet {
 
         try {
             java.sql.Date visitDate = java.sql.Date.valueOf(visitDateStr.trim());
-            int apptId = roomDAO.insertAppointment(roomId, guestName.trim(), guestPhone.trim(), visitDate);
+            int apptId = guestService.bookRoomAppointment(roomId, guestName.trim(), guestPhone.trim(), visitDate);
             if (apptId > 0) {
                 resp.sendRedirect(req.getContextPath() + "/guest/rooms/" + roomId + "?msg=AppointmentBooked");
             } else {
