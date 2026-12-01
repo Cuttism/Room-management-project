@@ -9,7 +9,7 @@
 <div class="container py-5">
     <div class="row justify-content-center">
         <div class="col-12 col-lg-7">
-            <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5">
+            <div class="card border-0 shadow-sm p-4 p-md-5">
                 <div class="d-flex justify-content-between align-items-center pb-3 mb-4 border-bottom">
                     <div>
                         <h4 class="fw-bold text-slate-800 mb-1">Hồ Sơ Cá Nhân</h4>

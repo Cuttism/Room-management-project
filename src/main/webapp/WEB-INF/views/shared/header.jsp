@@ -1,4 +1,4 @@
-﻿<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <!DOCTYPE html>
@@ -19,6 +19,16 @@
             --primary-color: #2563eb;
             --sidebar-bg: #0f172a;
             --bg-body: #f8fafc;
+            --bs-border-radius: 0;
+            --bs-border-radius-sm: 0;
+            --bs-border-radius-lg: 0;
+            --bs-border-radius-xl: 0;
+            --bs-border-radius-xxl: 0;
+            --bs-border-radius-2xl: 0;
+            --bs-border-radius-pill: 0;
+        }
+        *, *::before, *::after {
+            border-radius: 0 !important;
         }
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -80,7 +90,7 @@
             padding: 0.7rem 1rem;
             color: #94a3b8;
             text-decoration: none;
-            border-radius: 0.5rem;
+            border-radius: 0;
             font-weight: 500;
             font-size: 0.925rem;
             transition: all 0.2s ease;
@@ -102,7 +112,7 @@
         .card-custom {
             background: #ffffff;
             border: 1px solid #e2e8f0;
-            border-radius: 0.75rem;
+            border-radius: 0;
             box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
             transition: box-shadow 0.2s ease;
         }
@@ -128,7 +138,7 @@
             padding: 0.35rem 0.75rem;
             font-weight: 600;
             font-size: 0.785rem;
-            border-radius: 9999px;
+            border-radius: 0;
         }
     </style>
 </head>

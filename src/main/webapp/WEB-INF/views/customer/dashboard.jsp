@@ -20,7 +20,7 @@
 
     <!-- Unpaid / Pending Invoice Live Alert Banner -->
     <c:if test="${currentUnpaidInvoice != null}">
-        <div class="card border-0 shadow-sm rounded-4 p-3 mb-4 ${currentUnpaidInvoice.paymentStatus == 'PENDING' ? 'bg-warning bg-opacity-10 border-start border-warning border-4' : 'bg-danger bg-opacity-10 border-start border-danger border-4'}">
+        <div class="card border-0 shadow-sm p-3 mb-4 ${currentUnpaidInvoice.paymentStatus == 'PENDING' ? 'bg-warning bg-opacity-10 border-start border-warning border-4' : 'bg-danger bg-opacity-10 border-start border-danger border-4'}">
             <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
                 <div>
                     <c:choose>
@@ -52,21 +52,21 @@
             <!-- Top 3 Summary KPI Cards for Tenant -->
             <div class="row g-3 mb-4">
                 <div class="col-12 col-md-4">
-                    <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+                    <div class="card border-0 shadow-sm p-3 h-100">
                         <div class="d-flex align-items-center justify-content-between">
                             <div>
                                 <span class="small text-muted">Phòng đang ở</span>
                                 <h4 class="fw-bold text-primary mb-0 mt-1">Phòng ${contract.room.roomNumber}</h4>
                                 <small class="text-muted">Tối đa ${contract.room.maxOccupants} người ở</small>
                             </div>
-                            <div class="rounded-3 bg-primary bg-opacity-10 text-primary p-3">
+                            <div class="bg-primary bg-opacity-10 text-primary p-3">
                                 <i class="bi bi-house-heart fs-3"></i>
                             </div>
                         </div>
                     </div>
                 </div>
                 <div class="col-12 col-md-4">
-                    <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+                    <div class="card border-0 shadow-sm p-3 h-100">
                         <div class="d-flex align-items-center justify-content-between">
                             <div>
                                 <span class="small text-muted">Kỳ hóa đơn gần nhất</span>
@@ -82,21 +82,21 @@
                                     ${latestInvoice != null ? 'Kỳ T'.concat(latestInvoice.billingMonth).concat('/').concat(latestInvoice.billingYear) : 'Chờ kỳ chốt cuối tháng'}
                                 </small>
                             </div>
-                            <div class="rounded-3 bg-success bg-opacity-10 text-success p-3">
+                            <div class="bg-success bg-opacity-10 text-success p-3">
                                 <i class="bi bi-receipt-cutoff fs-3"></i>
                             </div>
                         </div>
                     </div>
                 </div>
                 <div class="col-12 col-md-4">
-                    <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+                    <div class="card border-0 shadow-sm p-3 h-100">
                         <div class="d-flex align-items-center justify-content-between">
                             <div>
                                 <span class="small text-muted">Yêu cầu bảo trì đang mở</span>
                                 <h4 class="fw-bold text-warning mb-0 mt-1">${openTicketCount} phiếu</h4>
                                 <small class="text-muted"><a href="${pageContext.request.contextPath}/customer/tickets" class="text-decoration-none">Gửi hoặc theo dõi sửa chữa</a></small>
                             </div>
-                            <div class="rounded-3 bg-warning bg-opacity-10 text-warning p-3">
+                            <div class="bg-warning bg-opacity-10 text-warning p-3">
                                 <i class="bi bi-tools fs-3"></i>
                             </div>
                         </div>
@@ -107,7 +107,7 @@
             <div class="row g-4">
                 <!-- Left Column: Contract Details + Timeline + Room Amenities -->
                 <div class="col-12 col-lg-8">
-                    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                    <div class="card border-0 shadow-sm p-4 mb-4">
                         <div class="d-flex justify-content-between align-items-center pb-3 mb-4 border-bottom">
                             <div>
                                 <span class="text-muted small">Hợp đồng thuê nhà chính thức:</span>
@@ -139,7 +139,7 @@
 
                         <!-- Contract Progress Timeline Bar -->
                         <c:if test="${remainingDays != null}">
-                            <div class="bg-light p-3 rounded-3 border mb-4">
+                            <div class="bg-light p-3 border mb-4">
                                 <div class="d-flex justify-content-between align-items-center mb-2">
                                     <span class="small fw-semibold text-slate-700">
                                         <i class="bi bi-calendar-range me-1 text-primary"></i>Tiến độ thời hạn hợp đồng
@@ -171,7 +171,7 @@
 
                 <!-- Right Column: Room Photo, Fixed Rates & Quick Support -->
                 <div class="col-12 col-lg-4">
-                    <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+                    <div class="card border-0 shadow-sm overflow-hidden mb-4">
                         <c:if test="${not empty contract.room.images}">
                             <img src="${pageContext.request.contextPath}/${contract.room.images[0].imageUrl}"
                                  class="w-100 object-fit-cover" style="height: 190px;" alt="Phòng ${contract.room.roomNumber}">
@@ -199,7 +199,7 @@
                         </div>
                     </div>
 
-                    <div class="card border-0 shadow-sm rounded-4 p-4 text-center">
+                    <div class="card border-0 shadow-sm p-4 text-center">
                         <h6 class="fw-bold text-slate-800 mb-2">Thao Tác Nhanh</h6>
                         <p class="small text-muted mb-3">Gửi yêu cầu sửa chữa kỹ thuật hoặc tra cứu phiếu thu hàng tháng</p>
                         <div class="d-grid gap-2">
@@ -215,7 +215,7 @@
             </div>
         </c:when>
         <c:otherwise>
-            <div class="card border-0 shadow-sm rounded-4 p-5 text-center">
+            <div class="card border-0 shadow-sm p-5 text-center">
                 <i class="bi bi-file-earmark-x fs-1 text-muted mb-3 d-block"></i>
                 <h5 class="fw-bold text-slate-700">Bạn hiện chưa có hợp đồng thuê phòng nào đang hoạt động.</h5>
                 <p class="text-muted small mb-4">Vui lòng liên hệ với chủ trọ để kích hoạt hợp đồng thuê hoặc tìm kiếm phòng trống bên dưới.</p>

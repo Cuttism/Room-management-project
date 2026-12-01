@@ -144,7 +144,7 @@
                             <!-- Itemized Invoice Receipt Modal -->
                             <div class="modal fade text-start" id="receiptModal_${inv.invoiceId}" tabindex="-1" aria-hidden="true">
                                 <div class="modal-dialog modal-dialog-centered">
-                                    <div class="modal-content rounded-4 border-0 shadow">
+                                    <div class="modal-content border-0 shadow">
                                         <div class="modal-header border-bottom">
                                             <div>
                                                 <h5 class="modal-title fw-bold text-slate-800">
@@ -155,7 +155,7 @@
                                             <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                                         </div>
                                         <div class="modal-body p-4" id="printArea_${inv.invoiceId}">
-                                            <div class="d-flex justify-content-between align-items-start bg-light p-3 rounded-3 border mb-3">
+                                            <div class="d-flex justify-content-between align-items-start bg-light p-3 border mb-3">
                                                 <div>
                                                     <div class="small text-muted">Khách thuê:</div>
                                                     <div class="fw-bold text-slate-800"><c:out value="${inv.contract.user.fullName}" /></div>

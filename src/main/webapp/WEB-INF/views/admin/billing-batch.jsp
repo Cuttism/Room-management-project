@@ -1,4 +1,4 @@
-﻿<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 
@@ -19,7 +19,7 @@
         </h5>
         <span class="text-muted small">Nhập chỉ số mới cho tất cả các phòng đang có khách thuê chỉ trên một màn hình duy nhất</span>
     </div>
-    <div class="d-flex align-items-center gap-3 bg-white p-2 rounded-3 border">
+    <div class="d-flex align-items-center gap-3 bg-white p-2 border">
         <span class="small text-muted"><i class="bi bi-info-circle me-1 text-primary"></i> Đơn giá áp dụng:</span>
         <span class="badge bg-light text-dark border">Điện: <strong><fmt:formatNumber value="${rates.electricityPerKwh}" pattern="#,###" />đ</strong>/kWh</span>
         <span class="badge bg-light text-dark border">Nước: <strong><fmt:formatNumber value="${rates.waterPerM3}" pattern="#,###" />đ</strong>/m³</span>
@@ -112,7 +112,7 @@
     </div>
 
     <c:if test="${not empty contracts}">
-        <div class="d-flex justify-content-between align-items-center bg-white p-3 rounded-3 card-custom">
+        <div class="d-flex justify-content-between align-items-center bg-white p-3 card-custom">
             <span class="text-muted small">
                 <i class="bi bi-check2-circle text-success me-1"></i>
                 Hóa đơn tháng ${billingMonth}/${billingYear} sẽ tự động được gửi và xuất hiện trên cổng của từng khách thuê.

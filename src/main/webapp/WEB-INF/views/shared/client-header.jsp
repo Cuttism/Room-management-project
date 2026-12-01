@@ -16,6 +16,16 @@
             --primary: #2563eb;
             --primary-hover: #1d4ed8;
             --bg-body: #f8fafc;
+            --bs-border-radius: 0;
+            --bs-border-radius-sm: 0;
+            --bs-border-radius-lg: 0;
+            --bs-border-radius-xl: 0;
+            --bs-border-radius-xxl: 0;
+            --bs-border-radius-2xl: 0;
+            --bs-border-radius-pill: 0;
+        }
+        *, *::before, *::after {
+            border-radius: 0 !important;
         }
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -47,7 +57,7 @@
         .room-card {
             background: #ffffff;
             border: 1px solid #e2e8f0;
-            border-radius: 0.85rem;
+            border-radius: 0;
             overflow: hidden;
             transition: transform 0.2s ease, box-shadow 0.2s ease;
         }
@@ -65,7 +75,7 @@
             color: #475569;
             font-size: 0.75rem;
             padding: 0.35rem 0.65rem;
-            border-radius: 6px;
+            border-radius: 0;
             font-weight: 500;
         }
         .footer-client {

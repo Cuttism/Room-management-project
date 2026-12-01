@@ -34,7 +34,7 @@
                 </div>
             </c:if>
 
-            <div class="bg-light rounded p-3 mb-4 border">
+            <div class="bg-light p-3 mb-4 border">
                 <div class="row g-3">
                     <div class="col-sm-4">
                         <span class="text-muted small d-block">Khách thuê:</span>
@@ -77,7 +77,7 @@
                 </div>
 
                 <!-- Settlement Breakdown Box -->
-                <div class="card border-danger border-opacity-25 bg-danger bg-opacity-10 p-3 mb-4 rounded-3">
+                <div class="card border-danger border-opacity-25 bg-danger bg-opacity-10 p-3 mb-4">
                     <h6 class="fw-bold text-danger mb-2"><i class="bi bi-calculator me-1"></i> Quy trình cấn trừ tiền cọc & Thanh toán:</h6>
                     <ul class="small mb-0 text-slate-700">
                         <li>Hệ thống tính tiền phòng lẻ ngày dựa trên ngày trả phòng thực tế.</li>

@@ -91,7 +91,7 @@
         <div class="d-flex align-items-center gap-3">
             <div class="dropdown">
                 <button class="btn btn-light border-0 d-flex align-items-center gap-2 dropdown-toggle" type="button" data-bs-toggle="dropdown">
-                    <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold" style="width: 34px; height: 34px; font-size: 0.85rem;">
+                    <div class="bg-primary text-white d-flex align-items-center justify-content-center fw-bold" style="width: 34px; height: 34px; font-size: 0.85rem;">
                         AD
                     </div>
                     <span class="fw-medium small d-none d-sm-inline">

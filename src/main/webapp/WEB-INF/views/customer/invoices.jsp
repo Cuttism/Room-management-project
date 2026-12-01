@@ -44,7 +44,7 @@
     <c:if test="${not empty selectedInvoice}">
         <c:set var="selUsedE" value="${selectedInvoice.newElec - selectedInvoice.oldElec}" />
         <c:set var="selUsedW" value="${selectedInvoice.newWater - selectedInvoice.oldWater}" />
-        <div class="card border-0 shadow-sm rounded-4 mb-4 border-start border-primary border-4">
+        <div class="card border-0 shadow-sm mb-4 border-start border-primary border-4">
             <div class="card-header bg-white py-3 px-4 border-bottom d-flex justify-content-between align-items-center">
                 <div>
                     <h5 class="fw-bold text-slate-800 mb-0">
@@ -59,25 +59,25 @@
             <div class="card-body p-4">
                 <div class="row g-3">
                     <div class="col-md-3">
-                        <div class="p-3 bg-light rounded-3 border">
+                        <div class="p-3 bg-light border">
                             <span class="small text-muted d-block">1. Tiền phòng cơ bản</span>
                             <strong class="fs-6 text-slate-800"><fmt:formatNumber value="${selectedInvoice.contract.room.basePrice}" pattern="#,###" /> đ</strong>
                         </div>
                     </div>
                     <div class="col-md-3">
-                        <div class="p-3 bg-light rounded-3 border">
+                        <div class="p-3 bg-light border">
                             <span class="small text-muted d-block">2. Tiền điện (${selectedInvoice.oldElec} &rarr; ${selectedInvoice.newElec}: ${selUsedE} kWh)</span>
                             <strong class="fs-6 text-slate-800"><fmt:formatNumber value="${selUsedE * rates.electricityPerKwh}" pattern="#,###" /> đ</strong>
                         </div>
                     </div>
                     <div class="col-md-3">
-                        <div class="p-3 bg-light rounded-3 border">
+                        <div class="p-3 bg-light border">
                             <span class="small text-muted d-block">3. Tiền nước (${selectedInvoice.oldWater} &rarr; ${selectedInvoice.newWater}: ${selUsedW} m³)</span>
                             <strong class="fs-6 text-slate-800"><fmt:formatNumber value="${selUsedW * rates.waterPerM3}" pattern="#,###" /> đ</strong>
                         </div>
                     </div>
                     <div class="col-md-3">
-                        <div class="p-3 bg-light rounded-3 border">
+                        <div class="p-3 bg-light border">
                             <span class="small text-muted d-block">4. Phí Wifi & Vệ sinh</span>
                             <strong class="fs-6 text-slate-800"><fmt:formatNumber value="${rates.internetFee + rates.trashFee}" pattern="#,###" /> đ</strong>
                         </div>
@@ -101,7 +101,7 @@
     <div class="row g-4">
         <!-- Bảng danh sách hóa đơn -->
         <div class="col-12 col-lg-8">
-            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+            <div class="card border-0 shadow-sm overflow-hidden">
                 <div class="table-responsive">
                     <table class="table table-hover align-middle mb-0">
                         <thead class="table-light">
@@ -173,7 +173,7 @@
                                 <!-- Modal Chi tiết Phiếu báo tiền phòng -->
                                 <div class="modal fade" id="custReceiptModal_${inv.invoiceId}" tabindex="-1" aria-hidden="true">
                                     <div class="modal-dialog modal-dialog-centered">
-                                        <div class="modal-content rounded-4 border-0 shadow">
+                                        <div class="modal-content border-0 shadow">
                                             <div class="modal-header border-bottom">
                                                 <div>
                                                     <h5 class="modal-title fw-bold">Phiếu Báo Tiền Phòng #INV-${inv.invoiceId}</h5>
@@ -250,7 +250,7 @@
                                 <!-- Modal Quét mã VietQR -->
                                 <div class="modal fade" id="payModal_${inv.invoiceId}" tabindex="-1" aria-hidden="true">
                                     <div class="modal-dialog modal-dialog-centered">
-                                        <div class="modal-content rounded-4 border-0 shadow">
+                                        <div class="modal-content border-0 shadow">
                                             <div class="modal-header border-0 pb-0">
                                                 <h5 class="modal-title fw-bold">Thanh Toán Hóa Đơn #INV-${inv.invoiceId}</h5>
                                                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
@@ -259,9 +259,9 @@
                                                 <p class="text-muted small mb-3">Mở ứng dụng Ngân hàng (MB, VCB, Techcombank...) hoặc MoMo quét mã QR dưới đây:</p>
                                                 
                                                 <!-- VietQR Image -->
-                                                <div class="border p-3 rounded-3 d-inline-block bg-white shadow-sm mb-3">
+                                                <div class="border p-3 d-inline-block bg-white shadow-sm mb-3">
                                                     <img src="https://api.vietqr.io/image/970422-0987654321-compact.jpg?amount=${inv.totalAmount}&addInfo=INV%20${inv.invoiceId}" 
-                                                         alt="VietQR Payment" class="img-fluid rounded" style="max-width: 250px;">
+                                                         alt="VietQR Payment" class="img-fluid" style="max-width: 250px;">
                                                 </div>
 
                                                 <div class="fs-4 fw-bold text-primary mb-2">
@@ -309,7 +309,7 @@
 
         <!-- Cột thông tin đơn giá & quy định -->
         <div class="col-12 col-lg-4">
-            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+            <div class="card border-0 shadow-sm p-4 mb-4">
                 <h6 class="fw-bold text-slate-800 mb-3"><i class="bi bi-sliders text-primary me-2"></i>Đơn Giá Dịch Vụ Đang Áp Dụng</h6>
                 <ul class="list-unstyled small mb-0">
                     <li class="d-flex justify-content-between py-2 border-bottom">
@@ -331,7 +331,7 @@
                 </ul>
             </div>
 
-            <div class="card border-0 shadow-sm rounded-4 p-4">
+            <div class="card border-0 shadow-sm p-4">
                 <h6 class="fw-bold text-slate-800 mb-3"><i class="bi bi-credit-card-2-front text-primary me-2"></i>Hướng Dẫn Thanh Toán</h6>
                 <ul class="small text-muted ps-3 mb-0" style="line-height: 1.8;">
                     <li>Hóa đơn tiền phòng được chốt từ ngày 25 đến 30 hàng tháng.</li>

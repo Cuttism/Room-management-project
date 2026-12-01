@@ -44,7 +44,7 @@
     <div class="row g-4">
         <!-- Cột trái: Form gửi phiếu mới -->
         <div class="col-12 col-lg-5">
-            <div class="card border-0 shadow-sm rounded-4 p-4">
+            <div class="card border-0 shadow-sm p-4">
                 <h5 class="fw-bold text-slate-800 mb-3">
                     <i class="bi bi-plus-circle text-primary me-2"></i>Tạo Phiếu Báo Hỏng Mới
                 </h5>
@@ -80,7 +80,7 @@
 
         <!-- Cột phải: Bảng lịch sử các phiếu đã gửi -->
         <div class="col-12 col-lg-7">
-            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+            <div class="card border-0 shadow-sm overflow-hidden">
                 <div class="card-header bg-white py-3 px-4 border-bottom">
                     <h6 class="fw-bold mb-0 text-slate-800">Lịch Sử Phiếu Đã Gửi</h6>
                 </div>

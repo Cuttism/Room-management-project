@@ -14,7 +14,7 @@
     .library-img-card {
         cursor: pointer;
         border: 2px solid #e2e8f0;
-        border-radius: 0.65rem;
+        border-radius: 0;
         overflow: hidden;
         transition: all 0.2s ease;
         background: #fff;
@@ -36,7 +36,7 @@
     .preview-thumb-card {
         width: 120px;
         border: 1px solid #e2e8f0;
-        border-radius: 0.5rem;
+        border-radius: 0;
         overflow: hidden;
         background: #fff;
     }
@@ -116,7 +116,7 @@
                 </div>
 
                 <!-- Image Management & Preview Images Picker Section -->
-                <div class="p-3 bg-light rounded-3 border mb-4">
+                <div class="p-3 bg-light border mb-4">
                     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 pb-3 mb-3 border-bottom">
                         <div>
                             <h6 class="fw-bold mb-1 text-slate-800">
@@ -173,7 +173,7 @@
                                 <c:forEach items="${room.images}" var="img">
                                     <div class="preview-thumb-card shadow-sm p-1">
                                         <img src="${pageContext.request.contextPath}/${img.imageUrl}" 
-                                             class="rounded w-100 object-fit-cover" 
+                                             class="w-100 object-fit-cover" 
                                              style="height: 75px;" alt="Room image">
                                         <div class="px-1 pt-1">
                                             <span class="badge bg-light text-secondary border w-100 text-truncate" style="font-size: 0.68rem;">
@@ -207,7 +207,7 @@
 <!-- Modal: Choose Preview Images from Database Library with Filter by Newly Added & Sort/Filter by Region -->
 <div class="modal fade" id="imageLibraryModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
-        <div class="modal-content rounded-4 border-0 shadow">
+        <div class="modal-content border-0 shadow">
             <div class="modal-header border-bottom">
                 <div>
                     <h5 class="modal-title fw-bold text-slate-800">
@@ -220,7 +220,7 @@
 
             <div class="modal-body p-4">
                 <!-- Filter & Sort Controls Bar -->
-                <div class="row g-2 mb-4 bg-light p-3 rounded-3 border">
+                <div class="row g-2 mb-4 bg-light p-3 border">
                     <div class="col-md-4">
                         <label class="form-label small fw-semibold mb-1">
                             <i class="bi bi-clock-history me-1 text-primary"></i>Lọc thời gian thêm
@@ -266,7 +266,7 @@
                              data-region="${not empty libImg.region ? libImg.region : 'Khu A - Tầng 1'}"
                              data-timestamp="${libImg.createdDate != null ? libImg.createdDate.time : 0}">
                             <div class="library-img-card h-100 position-relative" onclick="toggleLibraryCard(this)">
-                                <span class="check-badge position-absolute top-0 end-0 m-2 badge bg-primary rounded-circle p-2 shadow">
+                                <span class="check-badge position-absolute top-0 end-0 m-2 badge bg-primary p-2 shadow">
                                     <i class="bi bi-check-lg"></i>
                                 </span>
                                 <img src="${pageContext.request.contextPath}/${libImg.imageUrl}"
@@ -416,7 +416,7 @@
                 const card = document.createElement("div");
                 card.className = "preview-thumb-card shadow-sm p-1";
                 card.innerHTML =
-                    '<img src="' + contextPath + '/' + url + '" class="rounded w-100 object-fit-cover" style="height: 75px;" alt="Preview">' +
+                    '<img src="' + contextPath + '/' + url + '" class="w-100 object-fit-cover" style="height: 75px;" alt="Preview">' +
                     '<div class="px-1 pt-1">' +
                         '<span class="badge bg-primary-subtle text-primary border border-primary-subtle w-100 text-truncate" style="font-size: 0.68rem;">' + region + '</span>' +
                         '<div class="small text-muted text-center mt-1" style="font-size: 0.68rem;">Từ Database</div>' +
@@ -433,7 +433,7 @@
                     const card = document.createElement("div");
                     card.className = "preview-thumb-card shadow-sm p-1";
                     card.innerHTML =
-                        '<img src="' + objUrl + '" class="rounded w-100 object-fit-cover" style="height: 75px;" alt="Upload preview">' +
+                        '<img src="' + objUrl + '" class="w-100 object-fit-cover" style="height: 75px;" alt="Upload preview">' +
                         '<div class="px-1 pt-1">' +
                             '<span class="badge bg-success-subtle text-success border border-success-subtle w-100 text-truncate" style="font-size: 0.68rem;">' + chosenRegion + '</span>' +
                             '<div class="small text-muted text-truncate text-center mt-1" style="font-size: 0.68rem;">' + file.name + '</div>' +

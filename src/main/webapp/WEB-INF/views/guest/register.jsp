@@ -8,9 +8,9 @@
 <div class="container py-5">
     <div class="row justify-content-center">
         <div class="col-12 col-md-7 col-lg-5">
-            <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5">
+            <div class="card border-0 shadow-sm p-4 p-md-5">
                 <div class="text-center mb-4">
-                    <div class="rounded-circle bg-primary bg-opacity-10 text-primary d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                    <div class="bg-primary bg-opacity-10 text-primary d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
                         <i class="bi bi-person-plus-fill fs-2"></i>
                     </div>
                     <h4 class="fw-bold text-slate-800">Đăng Ký Tài Khoản</h4>

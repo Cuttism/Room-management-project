@@ -15,7 +15,7 @@
         color: #475569;
         font-weight: 600;
         border: 1px solid transparent;
-        border-radius: 0.6rem;
+        border-radius: 0;
         padding: 0.6rem 1.2rem;
     }
     .dash-nav-tabs .nav-link.active {
@@ -31,7 +31,7 @@
 
 <!-- Dashboard Top Tabs Switcher: Overview vs Room Viewing Appointments History -->
 <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-4">
-    <ul class="nav dash-nav-tabs bg-white p-1 rounded-3 border gap-1" id="dashboardTabNav" role="tablist">
+    <ul class="nav dash-nav-tabs bg-white p-1 border gap-1" id="dashboardTabNav" role="tablist">
         <li class="nav-item" role="presentation">
             <button class="nav-link ${param.tab != 'appointments' ? 'active' : ''}"
                     id="overview-tab-btn"
@@ -51,9 +51,9 @@
                     role="tab">
                 <i class="bi bi-calendar2-week-fill"></i>
                 <span>Lịch sử hẹn xem phòng</span>
-                <span class="badge bg-secondary-subtle text-dark rounded-pill">${allAppointments != null ? allAppointments.size() : 0}</span>
+                <span class="badge bg-secondary-subtle text-dark">${allAppointments != null ? allAppointments.size() : 0}</span>
                 <c:if test="${not empty appointments}">
-                    <span class="badge bg-danger rounded-pill" title="Số khách đang chờ gặp">${appointments.size()} chờ gặp</span>
+                    <span class="badge bg-danger" title="Số khách đang chờ gặp">${appointments.size()} chờ gặp</span>
                 </c:if>
             </button>
         </li>
@@ -101,7 +101,7 @@
                 </div>
                 <div class="d-flex flex-wrap gap-2 mt-2">
                     <c:forEach items="${appointments}" var="appt">
-                        <div class="bg-white rounded-3 p-2 px-3 border d-inline-flex flex-wrap align-items-center gap-3 shadow-sm">
+                        <div class="bg-white p-2 px-3 border d-inline-flex flex-wrap align-items-center gap-3 shadow-sm">
                             <div>
                                 <span class="badge bg-dark me-1">P.${appt.room.roomNumber}</span>
                                 <strong class="small text-slate-800"><c:out value="${appt.guestName}" /></strong>
@@ -131,7 +131,7 @@
                 </div>
                 <div class="d-flex flex-wrap gap-2 mt-2">
                     <c:forEach items="${pendingInvoices}" var="pInv">
-                        <div class="bg-white rounded-3 p-2 border d-inline-flex align-items-center gap-3 shadow-sm">
+                        <div class="bg-white p-2 border d-inline-flex align-items-center gap-3 shadow-sm">
                             <div>
                                 <span class="badge bg-primary-subtle text-primary me-1">P.${pInv.contract.room.roomNumber}</span>
                                 <strong class="small text-slate-800"><c:out value="${pInv.contract.user.fullName}" /></strong>
@@ -161,7 +161,7 @@
                                 <fmt:formatNumber value="${kpis.currentMonthRevenue}" pattern="#,###" /> <small class="fs-6 text-muted">đ</small>
                             </h3>
                         </div>
-                        <div class="rounded-3 bg-primary bg-opacity-10 text-primary p-3">
+                        <div class="bg-primary bg-opacity-10 text-primary p-3">
                             <i class="bi bi-cash-stack fs-3"></i>
                         </div>
                     </div>
@@ -177,7 +177,7 @@
                                 ${kpis.availableRoomsCount} <small class="fs-6 text-muted fw-normal">trống / ${kpis.occupiedRoomsCount} đang ở</small>
                             </h3>
                         </div>
-                        <div class="rounded-3 bg-success bg-opacity-10 text-success p-3">
+                        <div class="bg-success bg-opacity-10 text-success p-3">
                             <i class="bi bi-door-open fs-3"></i>
                         </div>
                     </div>
@@ -193,7 +193,7 @@
                                 <fmt:formatNumber value="${kpis.totalUnpaidAmount}" pattern="#,###" /> <small class="fs-6 text-muted">đ</small>
                             </h3>
                         </div>
-                        <div class="rounded-3 bg-danger bg-opacity-10 text-danger p-3">
+                        <div class="bg-danger bg-opacity-10 text-danger p-3">
                             <i class="bi bi-exclamation-triangle fs-3"></i>
                         </div>
                     </div>
@@ -209,7 +209,7 @@
                                 ${kpis.openTicketsCount} <small class="fs-6 text-muted fw-normal">phiếu</small>
                             </h3>
                         </div>
-                        <div class="rounded-3 bg-warning bg-opacity-10 text-warning p-3">
+                        <div class="bg-warning bg-opacity-10 text-warning p-3">
                             <i class="bi bi-tools fs-3"></i>
                         </div>
                     </div>
@@ -241,7 +241,7 @@
                             <h6 class="fw-bold mb-0 text-slate-800">
                                 <i class="bi bi-exclamation-octagon-fill text-danger me-1"></i>Cần Xử Lý Gấp
                             </h6>
-                            <span class="badge bg-danger-subtle text-danger rounded-pill">
+                            <span class="badge bg-danger-subtle text-danger">
                                 ${(unpaidInvoices != null ? unpaidInvoices.size() : 0) + (urgentTickets != null ? urgentTickets.size() : 0)} mục
                             </span>
                         </div>
@@ -249,7 +249,7 @@
                         <!-- Danh sách Hóa đơn chưa thu & Phiếu báo hỏng (Mục 9.6) -->
                         <div class="d-flex flex-column gap-2 mb-3" style="max-height: 195px; overflow-y: auto;">
                             <c:forEach items="${unpaidInvoices}" var="uInv" end="2">
-                                <div class="p-2 rounded-3 border bg-danger bg-opacity-10 d-flex justify-content-between align-items-center">
+                                <div class="p-2 border bg-danger bg-opacity-10 d-flex justify-content-between align-items-center">
                                     <div class="small">
                                         <span class="badge bg-danger me-1">Hóa đơn trễ</span>
                                         <strong class="text-slate-800">P.${uInv.contract.room.roomNumber}</strong>
@@ -260,7 +260,7 @@
                             </c:forEach>
 
                             <c:forEach items="${urgentTickets}" var="uTick" end="2">
-                                <div class="p-2 rounded-3 border bg-warning bg-opacity-10 d-flex justify-content-between align-items-center">
+                                <div class="p-2 border bg-warning bg-opacity-10 d-flex justify-content-between align-items-center">
                                     <div class="small text-truncate me-2">
                                         <span class="badge bg-warning text-dark me-1">Báo hỏng</span>
                                         <strong class="text-slate-800">P.${uTick.room.roomNumber}:</strong>
@@ -271,7 +271,7 @@
                             </c:forEach>
 
                             <c:if test="${empty unpaidInvoices and empty urgentTickets}">
-                                <div class="text-center py-3 text-muted small border rounded-3 bg-light">
+                                <div class="text-center py-3 text-muted small border bg-light">
                                     <i class="bi bi-check2-all text-success fs-5 d-block mb-1"></i>
                                     Không có hóa đơn trễ hạn hay sự cố tồn đọng!
                                 </div>
@@ -481,7 +481,7 @@
                                             <!-- Modal Xem Chi Tiết Hợp Đồng Đã Ký -->
                                             <div class="modal fade text-start" id="viewContractModal_${appt.appointmentId}" tabindex="-1" aria-hidden="true">
                                                 <div class="modal-dialog modal-dialog-centered">
-                                                    <div class="modal-content rounded-4 border-0 shadow">
+                                                    <div class="modal-content border-0 shadow">
                                                         <div class="modal-header border-bottom">
                                                             <div>
                                                                 <h5 class="modal-title fw-bold text-slate-800">
@@ -493,7 +493,7 @@
                                                             <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                                                         </div>
                                                         <div class="modal-body p-4">
-                                                            <div class="d-flex justify-content-between align-items-center bg-light p-3 rounded-3 border mb-3">
+                                                            <div class="d-flex justify-content-between align-items-center bg-light p-3 border mb-3">
                                                                 <div>
                                                                     <span class="small text-muted d-block">Phòng cho thuê:</span>
                                                                     <strong class="fs-5 text-primary">Phòng P.${appt.room.roomNumber}</strong>
@@ -624,7 +624,7 @@
                     label: 'Doanh thu thực thu (VNĐ)',
                     data: dataValues,
                     backgroundColor: '#2563eb',
-                    borderRadius: 6,
+                    borderRadius: 0,
                     maxBarThickness: 48
                 }]
             },

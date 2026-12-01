@@ -14,7 +14,7 @@
     .room-floor-tile {
         background: #ffffff;
         border: 1px solid #e2e8f0;
-        border-radius: 0.75rem;
+        border-radius: 0;
         overflow: hidden;
         transition: transform 0.18s ease, border-color 0.18s ease;
     }
@@ -44,7 +44,7 @@
         <span class="text-muted small">Theo dõi trực quan khách đang ở từng phòng, trạng thái lấp đầy theo tầng và thao tác ký hợp đồng nhanh</span>
     </div>
     <div class="d-flex flex-wrap align-items-center gap-2">
-        <div class="btn-group btn-group-sm bg-white p-1 rounded-3 border" role="group">
+        <div class="btn-group btn-group-sm bg-white p-1 border" role="group">
             <button type="button" class="btn btn-primary fw-medium" id="btnGridView" onclick="switchRoomView('grid')">
                 <i class="bi bi-grid-3x3-gap-fill me-1"></i>Sơ đồ phòng
             </button>
@@ -155,11 +155,11 @@
                             <c:when test="${not empty r.images}">
                                 <img src="${pageContext.request.contextPath}/${r.images[0].imageUrl}"
                                      alt="P.${r.roomNumber}"
-                                     class="rounded object-fit-cover border"
+                                     class="object-fit-cover border"
                                      style="width: 64px; height: 48px;">
                             </c:when>
                             <c:otherwise>
-                                <div class="rounded bg-light d-flex align-items-center justify-content-center text-muted border"
+                                <div class="bg-light d-flex align-items-center justify-content-center text-muted border"
                                      style="width: 64px; height: 48px;">
                                     <i class="bi bi-image"></i>
                                 </div>
@@ -176,7 +176,7 @@
                     <!-- Tenant Info or Vacancy Callout -->
                     <c:choose>
                         <c:when test="${r.status == 'OCCUPIED' and activeContract != null}">
-                            <div class="bg-light rounded-3 p-2 mb-3 border">
+                            <div class="bg-light p-2 mb-3 border">
                                 <div class="small text-muted">Khách đang thuê (#HD-${activeContract.contractId}):</div>
                                 <div class="fw-semibold text-slate-800 text-truncate">
                                     <i class="bi bi-person-check-fill text-primary me-1"></i><c:out value="${activeContract.user.fullName}" />
@@ -188,7 +188,7 @@
                             </div>
                         </c:when>
                         <c:when test="${r.status == 'AVAILABLE'}">
-                            <div class="bg-success bg-opacity-10 rounded-3 p-2 mb-3 border border-success-subtle">
+                            <div class="bg-success bg-opacity-10 p-2 mb-3 border border-success-subtle">
                                 <div class="small text-success fw-semibold">
                                     <i class="bi bi-door-open me-1"></i>Phòng sẵn sàng đón khách
                                 </div>
@@ -198,7 +198,7 @@
                             </div>
                         </c:when>
                         <c:otherwise>
-                            <div class="bg-warning bg-opacity-10 rounded-3 p-2 mb-3 border border-warning-subtle">
+                            <div class="bg-warning bg-opacity-10 p-2 mb-3 border border-warning-subtle">
                                 <div class="small text-warning-emphasis fw-semibold">
                                     <i class="bi bi-wrench-adjustable me-1"></i>Đang bảo trì thiết bị
                                 </div>
@@ -272,11 +272,11 @@
                                 <c:when test="${not empty r.images}">
                                     <img src="${pageContext.request.contextPath}/${r.images[0].imageUrl}" 
                                          alt="Room ${r.roomNumber}" 
-                                         class="rounded object-fit-cover shadow-sm" 
+                                         class="object-fit-cover shadow-sm" 
                                          style="width: 75px; height: 50px;">
                                 </c:when>
                                 <c:otherwise>
-                                    <div class="rounded bg-light d-flex align-items-center justify-content-center text-muted border" 
+                                    <div class="bg-light d-flex align-items-center justify-content-center text-muted border" 
                                          style="width: 75px; height: 50px;">
                                         <i class="bi bi-image fs-5"></i>
                                     </div>
