@@ -93,7 +93,7 @@
             <div class="bg-white border p-4 mb-4">
                 <h5 class="fw-bold mb-3 text-slate-800">Thông Tin & Tiện Nghi Phòng ${room.roomNumber}</h5>
                 <p class="text-slate-700" style="white-space: pre-line; line-height: 1.7;">
-                    ${not empty room.description ? room.description : "Phòng trọ thiết kế hiện đại, thoáng mát và sạch sẽ. Tự do giờ giấc, khóa cổng vân tay và camera an ninh 24/7."}
+                    <c:out value="${not empty room.description ? room.description : 'Phòng trọ thiết kế hiện đại, thoáng mát và sạch sẽ. Tự do giờ giấc, khóa cổng vân tay và camera an ninh 24/7.'}" />
                 </p>
 
                 <h6 class="fw-bold mb-3 mt-4 text-slate-800">Trang thiết bị bàn giao sẵn trong phòng:</h6>
@@ -214,6 +214,7 @@
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow">
             <form action="${pageContext.request.contextPath}/guest/rooms/book-visit" method="post">
+                <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}" />
                 <input type="hidden" name="roomId" value="${room.roomId}" />
                 <div class="modal-header border-bottom">
                     <div>

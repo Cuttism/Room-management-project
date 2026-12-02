@@ -95,7 +95,7 @@
                         AD
                     </div>
                     <span class="fw-medium small d-none d-sm-inline">
-                        ${sessionScope.currentUser != null ? sessionScope.currentUser.fullName : 'Chủ Trọ (Admin)'}
+                        <c:out value="${sessionScope.currentUser != null ? sessionScope.currentUser.fullName : 'Chủ Trọ (Admin)'}" />
                     </span>
                 </button>
                 <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0">

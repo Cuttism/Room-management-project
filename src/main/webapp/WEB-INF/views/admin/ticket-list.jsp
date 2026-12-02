@@ -1,4 +1,4 @@
-﻿<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 
@@ -47,12 +47,12 @@
                             <strong class="badge bg-light text-dark border px-2 py-1 fs-6">P.${t.room.roomNumber}</strong>
                         </td>
                         <td>
-                            <div class="fw-medium">${t.user.fullName}</div>
-                            <small class="text-muted">${t.user.phone}</small>
+                            <div class="fw-medium"><c:out value="${t.user.fullName}" /></div>
+                            <small class="text-muted"><c:out value="${t.user.phone}" /></small>
                         </td>
                         <td>
-                            <div class="fw-bold text-slate-800">${t.title}</div>
-                            <small class="text-muted text-truncate d-inline-block" style="max-width: 220px;">${t.description}</small>
+                            <div class="fw-bold text-slate-800"><c:out value="${t.title}" /></div>
+                            <small class="text-muted text-truncate d-inline-block" style="max-width: 220px;"><c:out value="${t.description}" /></small>
                         </td>
                         <td>
                             <c:choose>
@@ -86,6 +86,7 @@
                         </td>
                         <td class="text-end">
                             <form action="${pageContext.request.contextPath}/admin/tickets/status" method="post" class="d-flex gap-1 justify-content-end">
+                                <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}" />
                                 <input type="hidden" name="ticketId" value="${t.ticketId}" />
                                 <select name="status" class="form-select form-select-sm" style="width: 130px;" onchange="this.form.submit()">
                                     <option value="OPEN" ${t.status == 'OPEN' ? 'selected' : ''}>Chờ duyệt</option>

@@ -84,6 +84,43 @@
             margin-top: auto;
             padding: 2.5rem 0 1.5rem 0;
         }
+        @media print {
+            body {
+                background: #ffffff !important;
+                color: #000000 !important;
+            }
+            .navbar-custom,
+            .footer-client,
+            .modal-backdrop,
+            .modal-footer,
+            .btn-close,
+            .no-print {
+                display: none !important;
+            }
+            body.modal-open > * {
+                visibility: hidden !important;
+            }
+            body.modal-open .modal.show,
+            body.modal-open .modal.show * {
+                visibility: visible !important;
+            }
+            body.modal-open .modal.show {
+                position: fixed !important;
+                inset: 0 !important;
+                display: block !important;
+                overflow: visible !important;
+                background: #ffffff !important;
+            }
+            body.modal-open .modal.show .modal-dialog {
+                max-width: 100% !important;
+                margin: 0 !important;
+                transform: none !important;
+            }
+            body.modal-open .modal.show .modal-content {
+                border: 1px solid #cbd5e1 !important;
+                box-shadow: none !important;
+            }
+        }
     </style>
 </head>
 <body>
@@ -131,7 +168,7 @@
                         <div class="dropdown">
                             <button class="btn btn-light border d-flex align-items-center gap-2 dropdown-toggle" type="button" data-bs-toggle="dropdown">
                                 <i class="bi bi-person-circle text-primary fs-5"></i>
-                                <span class="fw-medium">${sessionScope.currentUser.fullName}</span>
+                                <span class="fw-medium"><c:out value="${sessionScope.currentUser.fullName}" /></span>
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end shadow-sm">
                                 <c:choose>

@@ -34,6 +34,7 @@
                 </c:if>
 
                 <form action="${pageContext.request.contextPath}/login" method="post">
+                    <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}" />
                     <div class="mb-3">
                         <label for="identifier" class="form-label fw-semibold">Email hoặc Số điện thoại <span class="text-danger">*</span></label>
                         <div class="input-group">
@@ -69,6 +70,7 @@
 
                 <!-- Google Sign-In Button -->
                 <form id="googleLoginForm" action="${pageContext.request.contextPath}/login/google" method="post" class="d-none">
+                    <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}" />
                     <input type="hidden" name="credential" id="googleCredentialInput">
                 </form>
                 <div class="d-flex justify-content-center mb-3">

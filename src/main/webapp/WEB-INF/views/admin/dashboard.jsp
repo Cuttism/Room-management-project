@@ -138,6 +138,7 @@
                                 <span class="small text-muted ms-1">(T${pInv.billingMonth}/${pInv.billingYear}: <strong><fmt:formatNumber value="${pInv.totalAmount}" pattern="#,###" /> đ</strong>)</span>
                             </div>
                             <form action="${pageContext.request.contextPath}/admin/invoices/status" method="post" class="m-0">
+                                <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}" />
                                 <input type="hidden" name="invoiceId" value="${pInv.invoiceId}" />
                                 <input type="hidden" name="status" value="PAID" />
                                 <button type="submit" class="btn btn-sm btn-warning fw-bold py-0 px-2">
@@ -453,6 +454,7 @@
                                 </td>
                                 <td>
                                     <form action="${pageContext.request.contextPath}/admin/appointments/status" method="post" class="m-0">
+                                        <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}" />
                                         <input type="hidden" name="appointmentId" value="${appt.appointmentId}" />
                                         <input type="hidden" name="fromTab" value="appointments" />
                                         <select name="status" class="form-select form-select-sm fw-medium" onchange="this.form.submit()">
@@ -518,7 +520,7 @@
                                                                 </div>
                                                                 <div class="col-6">
                                                                     <span class="small text-muted d-block">Số điện thoại / Email:</span>
-                                                                    <div class="fw-medium">${appt.contract.user.phone}</div>
+                                                                    <div class="fw-medium"><c:out value="${appt.contract.user.phone}" /></div>
                                                                     <small class="text-muted"><c:out value="${appt.contract.user.email}" /></small>
                                                                 </div>
                                                                 <div class="col-6">

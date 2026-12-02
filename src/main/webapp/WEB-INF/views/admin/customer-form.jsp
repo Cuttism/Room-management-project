@@ -31,6 +31,7 @@
             </c:if>
 
             <form action="${pageContext.request.contextPath}${isEdit ? '/admin/customers/edit' : '/admin/customers/create'}" method="post">
+                <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}" />
                 <c:if test="${isEdit}">
                     <input type="hidden" name="userId" value="${customer.userId}" />
                 </c:if>

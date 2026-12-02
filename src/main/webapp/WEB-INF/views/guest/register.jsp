@@ -26,6 +26,7 @@
                 </c:if>
 
                 <form action="${pageContext.request.contextPath}/guest/register" method="post">
+                    <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}" />
                     <div class="mb-3">
                         <label for="fullName" class="form-label fw-semibold">Họ và tên đầy đủ <span class="text-danger">*</span></label>
                         <input type="text" class="form-control" id="fullName" name="fullName" value="<c:out value='${enteredFullName}'/>" placeholder="Ví dụ: Nguyễn Văn A" required>
@@ -67,6 +68,7 @@
 
                 <!-- Google Sign-Up / Sign-In Button -->
                 <form id="googleRegisterForm" action="${pageContext.request.contextPath}/login/google" method="post" class="d-none">
+                    <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}" />
                     <input type="hidden" name="credential" id="googleRegCredentialInput">
                 </form>
                 <div class="d-flex justify-content-center mb-3">

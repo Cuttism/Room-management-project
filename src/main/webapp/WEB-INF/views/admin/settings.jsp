@@ -37,6 +37,7 @@
             </c:if>
 
             <form action="${pageContext.request.contextPath}/admin/settings" method="post">
+                <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}" />
                 <div class="row g-3 mb-3">
                     <div class="col-md-6">
                         <label for="electricityPerKwh" class="form-label fw-semibold">

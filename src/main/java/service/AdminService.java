@@ -5,10 +5,8 @@ import dal.InvoiceDAO;
 import dal.RoomDAO;
 import dal.UserDAO;
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.sql.Date;
 import java.time.LocalDate;
-import java.time.temporal.ChronoUnit;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -17,6 +15,7 @@ import model.Invoice;
 import model.Room;
 import model.ServiceRate;
 import model.User;
+import util.BillingCalculator;
 
 /**
  * Service implementation handling business logic for Admin operations.
@@ -193,45 +192,18 @@ public class AdminService {
         Room room = roomDAO.getRoomById(contract.getRoomId());
         BigDecimal basePrice = room != null ? room.getBasePrice() : BigDecimal.ZERO;
 
-        // Calculate actual days occupied in the final billing month based on actualEndDate and contract.startDate
         LocalDate endLocal = (actualEndDate != null) ? actualEndDate.toLocalDate() : LocalDate.now();
-        LocalDate billingPeriodStart = endLocal.withDayOfMonth(1);
-        if (contract.getStartDate() != null) {
-            LocalDate contractStart = contract.getStartDate().toLocalDate();
-            if (contractStart.isAfter(billingPeriodStart)) {
-                billingPeriodStart = contractStart;
-            }
-        }
+        LocalDate contractStart = (contract.getStartDate() != null) ? contract.getStartDate().toLocalDate() : null;
 
-        long days;
-        if (endLocal.isBefore(billingPeriodStart)) {
-            days = 0;
-        } else {
-            days = Math.min(30, ChronoUnit.DAYS.between(billingPeriodStart, endLocal) + 1);
-        }
-
-        // Daily rate: basePrice / 30
-        BigDecimal dailyRate = basePrice.divide(new BigDecimal("30"), 2, RoundingMode.HALF_UP);
-        BigDecimal proRatedRoomFee = dailyRate.multiply(BigDecimal.valueOf(days));
-
-        // Calculate electric & water fee
         ServiceRate rates = invoiceDAO.getServiceRates();
         Invoice latestInv = invoiceDAO.getLatestInvoiceByContractId(contract.getContractId());
         int oldElec = latestInv != null ? latestInv.getNewElec() : 0;
         int oldWater = latestInv != null ? latestInv.getNewWater() : 0;
 
-        int usedElec = Math.max(0, finalElec - oldElec);
-        int usedWater = Math.max(0, finalWater - oldWater);
-
-        BigDecimal elecFee = rates.getElectricityPerKwh().multiply(BigDecimal.valueOf(usedElec));
-        BigDecimal waterFee = rates.getWaterPerM3().multiply(BigDecimal.valueOf(usedWater));
-        BigDecimal serviceFee = (days > 0) ? rates.getInternetFee().add(rates.getTrashFee()) : BigDecimal.ZERO;
-
-        BigDecimal totalUsage = proRatedRoomFee.add(elecFee).add(waterFee).add(serviceFee);
-        BigDecimal deposit = contract.getDepositAmount() != null ? contract.getDepositAmount() : BigDecimal.ZERO;
-
-        // Refund = Deposit - TotalUsage (If positive: refund to tenant; if negative: tenant must pay extra)
-        BigDecimal refundAmount = deposit.subtract(totalUsage);
+        BillingCalculator.SettlementBreakdown breakdown = BillingCalculator.calculateSettlement(
+            basePrice, contract.getDepositAmount(), contractStart, endLocal,
+            oldElec, finalElec, oldWater, finalWater, rates
+        );
 
         // Persist final settlement invoice & transaction record
         int settlementInvoiceId = invoiceDAO.recordSettlementInvoice(
@@ -242,19 +214,19 @@ public class AdminService {
             Math.max(oldElec, finalElec),
             oldWater,
             Math.max(oldWater, finalWater),
-            totalUsage
+            breakdown.getTotalUsage()
         );
 
-        result.put("occupiedDays", days);
-        result.put("proRatedRoomFee", proRatedRoomFee);
-        result.put("usedElec", usedElec);
-        result.put("elecFee", elecFee);
-        result.put("usedWater", usedWater);
-        result.put("waterFee", waterFee);
-        result.put("serviceFee", serviceFee);
-        result.put("totalUsage", totalUsage);
-        result.put("deposit", deposit);
-        result.put("refundAmount", refundAmount);
+        result.put("occupiedDays", breakdown.getOccupiedDays());
+        result.put("proRatedRoomFee", breakdown.getProRatedRoomFee());
+        result.put("usedElec", breakdown.getUsedElec());
+        result.put("elecFee", breakdown.getElecFee());
+        result.put("usedWater", breakdown.getUsedWater());
+        result.put("waterFee", breakdown.getWaterFee());
+        result.put("serviceFee", breakdown.getServiceFee());
+        result.put("totalUsage", breakdown.getTotalUsage());
+        result.put("deposit", breakdown.getDeposit());
+        result.put("refundAmount", breakdown.getRefundAmount());
         result.put("settlementInvoiceId", settlementInvoiceId);
 
         return result;
@@ -297,14 +269,9 @@ public class AdminService {
         BigDecimal roomPrice = room != null ? room.getBasePrice() : BigDecimal.ZERO;
 
         ServiceRate rates = invoiceDAO.getServiceRates();
-        int usedElec = Math.max(0, newElec - oldElec);
-        int usedWater = Math.max(0, newWater - oldWater);
-
-        BigDecimal elecFee = rates.getElectricityPerKwh().multiply(new BigDecimal(usedElec));
-        BigDecimal waterFee = rates.getWaterPerM3().multiply(new BigDecimal(usedWater));
-        BigDecimal serviceFee = rates.getInternetFee().add(rates.getTrashFee());
-
-        BigDecimal totalAmount = roomPrice.add(elecFee).add(waterFee).add(serviceFee);
+        BigDecimal totalAmount = BillingCalculator.calculateMonthlyTotal(
+            roomPrice, oldElec, newElec, oldWater, newWater, rates
+        );
 
         Invoice inv = new Invoice();
         inv.setContractId(contractId);

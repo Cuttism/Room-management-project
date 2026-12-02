@@ -79,8 +79,8 @@
                     <tr>
                         <td class="fw-semibold text-primary">#HD-${c.contractId}</td>
                         <td><span class="badge bg-light text-dark border px-2 py-1 fs-6">P.${c.room.roomNumber}</span></td>
-                        <td class="fw-medium">${c.user.fullName}</td>
-                        <td><i class="bi bi-telephone text-muted me-1"></i>${c.user.phone}</td>
+                        <td class="fw-medium"><c:out value="${c.user.fullName}" /></td>
+                        <td><i class="bi bi-telephone text-muted me-1"></i><c:out value="${c.user.phone}" /></td>
                         <td>${c.startDate}</td>
                         <td>${c.endDate}</td>
                         <td class="fw-bold text-success">

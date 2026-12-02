@@ -27,7 +27,9 @@ import java.util.regex.Pattern;
 @WebServlet(name = "GoogleAuthServlet", urlPatterns = {"/login/google"})
 public class GoogleAuthServlet extends HttpServlet {
     public static final String GOOGLE_CLIENT_ID =
-            "265168256933-o1bdbborcthrks671vocs159brnb8h1v.apps.googleusercontent.com";
+            System.getenv("GOOGLE_CLIENT_ID") != null && !System.getenv("GOOGLE_CLIENT_ID").trim().isEmpty()
+                    ? System.getenv("GOOGLE_CLIENT_ID").trim()
+                    : "265168256933-o1bdbborcthrks671vocs159brnb8h1v.apps.googleusercontent.com";
 
     private final UserDAO userDAO = new UserDAO();
 

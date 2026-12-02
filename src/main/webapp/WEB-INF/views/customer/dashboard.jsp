@@ -159,12 +159,12 @@
                         <div class="d-flex flex-wrap gap-2 mb-3">
                             <c:forEach items="${contract.room.amenities.split(',')}" var="am">
                                 <span class="badge bg-light text-dark border px-3 py-2">
-                                    <i class="bi bi-check2-circle text-success me-1"></i>${am.trim()}
+                                    <i class="bi bi-check2-circle text-success me-1"></i><c:out value="${am.trim()}" />
                                 </span>
                             </c:forEach>
                         </div>
                         <p class="small text-muted mb-0">
-                            ${not empty contract.room.description ? contract.room.description : 'Phòng được trang bị đầy đủ tiện nghi tiêu chuẩn, an ninh vân tay 24/7.'}
+                            <c:out value="${not empty contract.room.description ? contract.room.description : 'Phòng được trang bị đầy đủ tiện nghi tiêu chuẩn, an ninh vân tay 24/7.'}" />
                         </p>
                     </div>
                 </div>

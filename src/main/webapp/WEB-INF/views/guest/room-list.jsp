@@ -199,12 +199,12 @@
                         <!-- Amenities -->
                         <div class="d-flex flex-wrap gap-1 mb-3">
                             <c:forEach items="${r.amenities.split(',')}" var="amenity">
-                                <span class="badge-amenity">${amenity.trim()}</span>
+                                <span class="badge-amenity"><c:out value="${amenity.trim()}" /></span>
                             </c:forEach>
                         </div>
 
                         <p class="text-slate-700 small mb-4 flex-grow-1" style="line-height: 1.6;">
-                            ${not empty r.description ? r.description : "Phòng trọ thoáng mát, sạch sẽ, khóa vân tay an ninh 24/7 và giờ giấc tự do."}
+                            <c:out value="${not empty r.description ? r.description : 'Phòng trọ thoáng mát, sạch sẽ, khóa vân tay an ninh 24/7 và giờ giấc tự do.'}" />
                         </p>
 
                         <!-- Action Button -->

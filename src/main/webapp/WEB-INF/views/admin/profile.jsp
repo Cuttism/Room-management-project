@@ -39,6 +39,7 @@
             </c:if>
 
             <form action="${pageContext.request.contextPath}/admin/profile" method="post">
+                <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}" />
                 <div class="mb-3">
                     <label class="form-label fw-semibold">Địa chỉ Email</label>
                     <input type="email" class="form-control bg-light" value="<c:out value='${user.email}'/>" readonly>

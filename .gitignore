@@ -26,6 +26,7 @@ Thumbs.db
 
 # Google OAuth secret JSON files
 client_secret*.json
+maintenance-ticket-flow.png
 create-contract-flow.png
 admin-ticket-flow.png
 admin-ticket-illustration.jpg

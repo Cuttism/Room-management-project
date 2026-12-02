@@ -32,6 +32,7 @@
             </c:if>
 
             <form action="${pageContext.request.contextPath}/admin/contracts/create" method="post">
+                <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}" />
                 <div class="row g-3 mb-3">
                     <!-- Chọn phòng trống -->
                     <div class="col-md-6">
@@ -56,7 +57,7 @@
                             <option value="">-- Chọn khách thuê đã đăng ký --</option>
                             <c:forEach items="${customers}" var="u">
                                 <option value="${u.userId}">
-                                    ${u.fullName} (SĐT: ${u.phone} - Email: ${u.email})
+                                    <c:out value="${u.fullName}" /> (SĐT: <c:out value="${u.phone}" /> - Email: <c:out value="${u.email}" />)
                                 </option>
                             </c:forEach>
                         </select>

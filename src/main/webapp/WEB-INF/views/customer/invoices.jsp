@@ -270,6 +270,7 @@
                                                 <div class="small text-muted mb-3">Nội dung chuyển khoản: <code>INV ${inv.invoiceId}</code></div>
 
                                                 <form action="${pageContext.request.contextPath}/customer/invoices/${inv.invoiceId}/pay" method="post" class="text-start">
+                                                    <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}" />
                                                     <div class="mb-3">
                                                         <label class="form-label small fw-semibold text-slate-800">Chọn cổng thanh toán trực tuyến:</label>
                                                         <select name="paymentMethod" class="form-select form-select-sm fw-medium">

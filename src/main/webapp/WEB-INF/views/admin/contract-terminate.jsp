@@ -38,7 +38,7 @@
                 <div class="row g-3">
                     <div class="col-sm-4">
                         <span class="text-muted small d-block">Khách thuê:</span>
-                        <strong class="text-slate-800">${contract.user.fullName} (${contract.user.phone})</strong>
+                        <strong class="text-slate-800"><c:out value="${contract.user.fullName}" /> (<c:out value="${contract.user.phone}" />)</strong>
                     </div>
                     <div class="col-sm-4">
                         <span class="text-muted small d-block">Giá phòng cơ bản:</span>
@@ -52,6 +52,7 @@
             </div>
 
             <form action="${pageContext.request.contextPath}/admin/contracts/terminate" method="post" id="terminateForm">
+                <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}" />
                 <input type="hidden" name="contractId" value="${contract.contractId}" />
                 <input type="hidden" name="roomId" value="${contract.roomId}" />
 

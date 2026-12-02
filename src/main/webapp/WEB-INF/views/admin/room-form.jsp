@@ -64,8 +64,9 @@
                 </div>
             </c:if>
 
-            <form action="${pageContext.request.contextPath}${isEdit ? '/admin/rooms/edit' : '/admin/rooms/create'}" 
+            <form action="${pageContext.request.contextPath}${isEdit ? '/admin/rooms/edit' : '/admin/rooms/create'}?_csrf=${sessionScope.csrfToken}" 
                   method="post" enctype="multipart/form-data" id="roomForm">
+                <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}" />
                 <c:if test="${isEdit}">
                     <input type="hidden" name="roomId" value="${room.roomId}" />
                 </c:if>

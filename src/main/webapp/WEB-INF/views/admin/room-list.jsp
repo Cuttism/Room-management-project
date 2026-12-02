@@ -182,7 +182,7 @@
                                     <i class="bi bi-person-check-fill text-primary me-1"></i><c:out value="${activeContract.user.fullName}" />
                                 </div>
                                 <div class="small text-muted d-flex justify-content-between mt-1">
-                                    <span><i class="bi bi-telephone me-1"></i>${activeContract.user.phone}</span>
+                                    <span><i class="bi bi-telephone me-1"></i><c:out value="${activeContract.user.phone}" /></span>
                                     <span>Hạn: ${activeContract.endDate}</span>
                                 </div>
                             </div>
@@ -193,7 +193,7 @@
                                     <i class="bi bi-door-open me-1"></i>Phòng sẵn sàng đón khách
                                 </div>
                                 <div class="small text-muted text-truncate mt-1">
-                                    ${not empty r.amenities ? r.amenities : 'Đầy đủ tiện ích cơ bản'}
+                                    <c:out value="${not empty r.amenities ? r.amenities : 'Đầy đủ tiện ích cơ bản'}" />
                                 </div>
                             </div>
                         </c:when>
@@ -294,7 +294,7 @@
                             <c:choose>
                                 <c:when test="${activeContract != null}">
                                     <div class="fw-medium text-slate-800"><c:out value="${activeContract.user.fullName}" /></div>
-                                    <small class="text-muted">${activeContract.user.phone}</small>
+                                    <small class="text-muted"><c:out value="${activeContract.user.phone}" /></small>
                                 </c:when>
                                 <c:otherwise>
                                     <span class="text-muted small">&mdash; Chưa có khách &mdash;</span>
@@ -306,7 +306,7 @@
                         </td>
                         <td>
                             <span class="text-truncate d-inline-block small text-muted" style="max-width: 220px;">
-                                ${not empty r.amenities ? r.amenities : "Chưa cập nhật"}
+                                <c:out value="${not empty r.amenities ? r.amenities : 'Chưa cập nhật'}" />
                             </span>
                         </td>
                         <td>

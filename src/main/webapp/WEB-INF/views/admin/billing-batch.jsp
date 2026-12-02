@@ -27,6 +27,7 @@
 </div>
 
 <form action="${pageContext.request.contextPath}/admin/billing/batch-save" method="post" id="batchBillingForm">
+    <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}" />
     <input type="hidden" name="billingMonth" value="${billingMonth}" />
     <input type="hidden" name="billingYear" value="${billingYear}" />
 
@@ -68,8 +69,8 @@
                                 </c:if>
                             </td>
                             <td>
-                                <div class="fw-medium text-slate-800">${c.user.fullName}</div>
-                                <small class="text-muted">${c.user.phone}</small>
+                                <div class="fw-medium text-slate-800"><c:out value="${c.user.fullName}" /></div>
+                                <small class="text-muted"><c:out value="${c.user.phone}" /></small>
                             </td>
                             <td class="text-muted">
                                 <fmt:formatNumber value="${c.room.basePrice}" pattern="#,###" /> đ

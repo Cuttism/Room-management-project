@@ -140,6 +140,46 @@
             font-size: 0.785rem;
             border-radius: 0;
         }
+        @media print {
+            body {
+                background: #ffffff !important;
+                color: #000000 !important;
+            }
+            #sidebar-wrapper,
+            .main-header,
+            .modal-backdrop,
+            .modal-footer,
+            .btn-close,
+            .no-print {
+                display: none !important;
+            }
+            .main-content {
+                padding: 0 !important;
+            }
+            body.modal-open #wrapper > * {
+                visibility: hidden !important;
+            }
+            body.modal-open .modal.show,
+            body.modal-open .modal.show * {
+                visibility: visible !important;
+            }
+            body.modal-open .modal.show {
+                position: fixed !important;
+                inset: 0 !important;
+                display: block !important;
+                overflow: visible !important;
+                background: #ffffff !important;
+            }
+            body.modal-open .modal.show .modal-dialog {
+                max-width: 100% !important;
+                margin: 0 !important;
+                transform: none !important;
+            }
+            body.modal-open .modal.show .modal-content {
+                border: 1px solid #cbd5e1 !important;
+                box-shadow: none !important;
+            }
+        }
     </style>
 </head>
 <body>

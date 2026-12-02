@@ -110,6 +110,7 @@
                                 </a>
                                 <c:if test="${sessionScope.currentUser.userId != u.userId}">
                                     <form action="${pageContext.request.contextPath}/admin/customers/toggle" method="post" class="d-inline">
+                                        <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}" />
                                         <input type="hidden" name="userId" value="${u.userId}" />
                                         <input type="hidden" name="active" value="${!u.active}" />
                                         <button type="submit" class="btn btn-sm ${u.active ? 'btn-outline-danger' : 'btn-outline-success'}"

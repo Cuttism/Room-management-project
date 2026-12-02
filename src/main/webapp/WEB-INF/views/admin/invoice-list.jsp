@@ -71,7 +71,7 @@
                         </td>
                         <td>
                             <div class="fw-medium text-slate-800"><c:out value="${inv.contract.user.fullName}" /></div>
-                            <small class="text-muted">${inv.contract.user.phone}</small>
+                            <small class="text-muted"><c:out value="${inv.contract.user.phone}" /></small>
                         </td>
                         <td>
                             <span class="badge bg-secondary-subtle text-secondary px-2 py-1">
@@ -117,6 +117,7 @@
                                 </button>
 
                                 <form action="${pageContext.request.contextPath}/admin/invoices/status" method="post" class="d-inline">
+                                    <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}" />
                                     <input type="hidden" name="invoiceId" value="${inv.invoiceId}" />
                                     <c:choose>
                                         <c:when test="${inv.paymentStatus == 'PAID'}">
@@ -159,7 +160,7 @@
                                                 <div>
                                                     <div class="small text-muted">Khách thuê:</div>
                                                     <div class="fw-bold text-slate-800"><c:out value="${inv.contract.user.fullName}" /></div>
-                                                    <div class="small text-muted">${inv.contract.user.phone}</div>
+                                                    <div class="small text-muted"><c:out value="${inv.contract.user.phone}" /></div>
                                                 </div>
                                                 <div class="text-end">
                                                     <div class="small text-muted">Phòng thuê:</div>

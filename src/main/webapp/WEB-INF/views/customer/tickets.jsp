@@ -49,6 +49,7 @@
                     <i class="bi bi-plus-circle text-primary me-2"></i>Tạo Phiếu Báo Hỏng Mới
                 </h5>
                 <form action="${pageContext.request.contextPath}/customer/tickets" method="post">
+                    <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}" />
                     <div class="mb-3">
                         <label for="title" class="form-label fw-semibold">Thiết bị / Sự cố cần sửa <span class="text-danger">*</span></label>
                         <input type="text" class="form-control" id="title" name="title" placeholder="Ví dụ: Rò rỉ vòi nước, Máy lạnh không mát" required>
@@ -99,8 +100,8 @@
                             <c:forEach items="${tickets}" var="t">
                                 <tr>
                                     <td>
-                                        <div class="fw-bold text-slate-800">${t.title}</div>
-                                        <small class="text-muted text-truncate d-inline-block" style="max-width: 200px;">${t.description}</small>
+                                        <div class="fw-bold text-slate-800"><c:out value="${t.title}" /></div>
+                                        <small class="text-muted text-truncate d-inline-block" style="max-width: 200px;"><c:out value="${t.description}" /></small>
                                     </td>
                                     <td>
                                         <c:choose>
@@ -129,6 +130,7 @@
                                     <td class="text-end">
                                         <c:if test="${t.status == 'OPEN' || t.status == 'PENDING'}">
                                             <form action="${pageContext.request.contextPath}/customer/tickets/${t.ticketId}/cancel" method="post" class="d-inline">
+                                                <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}" />
                                                 <button type="submit" class="btn btn-sm btn-outline-danger" 
                                                         onclick="return confirm('Bạn có chắc muốn hủy phiếu báo hỏng này?');">
                                                     Hủy
